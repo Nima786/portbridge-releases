@@ -233,11 +233,11 @@
     function spawnPackets() {
       packets.length = 0;
       for (let i = 0; i < LINKS.length; i++) {
-        // Calm, unhurried network packet flow (~22-32s full traversal)
+        // Ultra-calm ambient network packet drift (~65-90s full traversal)
         packets.push({
           link: i,
           t: (i * 0.19) % 1,
-          speed: 0.00046 + (i % 4) * 0.00009,
+          speed: 0.00018 + (i % 4) * 0.00003,
           dir: i % 2 === 0 ? 1 : -1,
           color: i % 2 === 0 ? 'emerald' : 'sky',
         });
@@ -245,7 +245,7 @@
           packets.push({
             link: i,
             t: ((i * 0.19) + 0.54) % 1,
-            speed: 0.00042 + (i % 3) * 0.00008,
+            speed: 0.00016 + (i % 3) * 0.00003,
             dir: -1,
             color: 'sky',
           });
@@ -432,8 +432,8 @@
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         if (advance) {
-          rp.r += 0.14;
-          rp.alpha -= 0.0045;
+          rp.r += 0.08;
+          rp.alpha -= 0.0028;
         }
         if (rp.alpha <= 0) {
           ripples.splice(i, 1);
