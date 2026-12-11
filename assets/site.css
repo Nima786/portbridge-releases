@@ -281,10 +281,16 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
   border-radius: 50%;
   background: var(--emerald);
   box-shadow: 0 0 0 3px var(--emerald-bg);
+  animation: livePulse 2.8s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--emerald-bg); }
+  50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0.22); }
 }
 
 /* ==========================================================================
-   Hero Section (Architectural Grid + Centered Product Spotlight)
+   Hero Section (Architectural Grid + Subtle Animated Tunnel Canvas)
    ========================================================================== */
 .hero-band {
   position: relative;
@@ -296,13 +302,29 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
   background-size: 44px 44px;
 }
 
+.tunnel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.88;
+  mask-image: radial-gradient(ellipse 92% 82% at 50% 44%, #000 38%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 82% at 50% 44%, #000 38%, transparent 100%);
+}
+:root[data-theme="light"] .tunnel-bg {
+  opacity: 0.7;
+}
+
 .hero-glow {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 0;
   background:
-    radial-gradient(640px 320px at 50% -4%, rgba(56, 189, 248, 0.14), transparent 72%),
-    radial-gradient(520px 260px at 80% 10%, rgba(52, 211, 153, 0.10), transparent 70%);
+    radial-gradient(640px 320px at 50% -4%, rgba(56, 189, 248, 0.12), transparent 72%),
+    radial-gradient(520px 260px at 80% 10%, rgba(52, 211, 153, 0.09), transparent 70%);
 }
 
 .hero {
@@ -603,6 +625,11 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
 }
 .showcase-pane.active {
   display: grid;
+  animation: paneFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes paneFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .pane-copy {
@@ -741,7 +768,40 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
 }
 .topo-node strong { display: block; font-size: 12.5px; }
 .topo-node span { font-size: 11px; color: var(--muted-foreground); }
-.topo-arrow { color: var(--emerald); font-weight: 800; font-size: 14px; }
+.topo-link {
+  width: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.topo-link svg {
+  width: 56px;
+  height: 18px;
+  overflow: visible;
+}
+.topo-link .beam-fwd {
+  stroke: var(--emerald);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 5 7;
+  animation: beamForward 1.6s linear infinite;
+}
+.topo-link .beam-rev {
+  stroke: var(--sky);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 5 7;
+  animation: beamReverse 1.9s linear infinite;
+}
+@keyframes beamForward {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes beamReverse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 24; }
+}
 
 .proto-grid {
   display: grid;
@@ -790,11 +850,52 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: border-color 0.16s ease, transform 0.16s ease;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.bento-card::before,
+.price-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.09), transparent 70%);
+}
+.bento-card:hover::before,
+.price-card:hover::before {
+  opacity: 1;
 }
 .bento-card:hover {
   border-color: var(--border-hover);
   transform: translateY(-2px);
+}
+
+/* Smooth scroll-reveal motion */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .topo-link .beam-fwd,
+  .topo-link .beam-rev,
+  .showcase-pane.active {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 .bento-card.span-2 {
   grid-column: span 2;
@@ -842,6 +943,7 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
   flex-direction: column;
   gap: 14px;
   position: relative;
+  overflow: hidden;
 }
 .price-card.featured {
   border-color: var(--foreground);

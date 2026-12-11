@@ -7,7 +7,7 @@
   <meta name="description" content="پلتفرم جامع تانل معکوس و مستقیم PortBridge همراه با پنل وب مدرن، آزمایشگاه Direct Config Lab با ارسال یک‌کلیکی به 3X-UI، پروکسی بومی تلگرام، Auto-Heal و مدیریت CDNهای Cloudflare / Bunny / Fastly.">
   <meta name="theme-color" content="#09090b">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=2">
+  <link rel="stylesheet" href="./assets/site.css?v=3">
 </head>
 <body>
 
@@ -68,6 +68,7 @@
 
   <!-- ================================================================== HERO -->
   <section class="hero-band" id="install">
+    <canvas id="tunnel-bg" class="tunnel-bg" aria-hidden="true"></canvas>
     <div class="hero-glow"></div>
     <div class="shell">
       <div class="hero">
@@ -345,13 +346,23 @@
                     <strong data-lang="en">Clients</strong>
                     <span class="ltr">Real IP</span>
                   </div>
-                  <span class="topo-arrow">⇄</span>
+                  <div class="topo-link" aria-hidden="true">
+                    <svg viewBox="0 0 64 18" fill="none">
+                      <line x1="2" y1="6" x2="62" y2="6" class="beam-fwd"/>
+                      <line x1="2" y1="12" x2="62" y2="12" class="beam-rev"/>
+                    </svg>
+                  </div>
                   <div class="topo-node">
                     <strong data-lang="fa">سرور ایران</strong>
                     <strong data-lang="en">Iran Relay</strong>
                     <span class="ltr">Edge Listener</span>
                   </div>
-                  <span class="topo-arrow">⇄</span>
+                  <div class="topo-link" aria-hidden="true">
+                    <svg viewBox="0 0 64 18" fill="none">
+                      <line x1="2" y1="6" x2="62" y2="6" class="beam-fwd"/>
+                      <line x1="2" y1="12" x2="62" y2="12" class="beam-rev"/>
+                    </svg>
+                  </div>
                   <div class="topo-node">
                     <strong data-lang="fa">سرور خارج</strong>
                     <strong data-lang="en">Foreign Origin</strong>
@@ -1001,6 +1012,6 @@
     </div>
   </footer>
 
-  <script src="./assets/site.js?v=2"></script>
+  <script src="./assets/site.js?v=3"></script>
 </body>
 </html>
