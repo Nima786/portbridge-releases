@@ -198,34 +198,33 @@
     let curMX = 0;
     let curMY = 0;
 
-    // Normalized node layout positioned along flanks & bridge arches
-    // so the central headline stays crisp and unobstructed.
+    // Normalized network topology placed cleanly around flanks & upper/lower arch
+    // so central typography remains razor-sharp and unobstructed.
     const NODES = [
-      // Right flank: Relay / Edge nodes (Emerald)
-      { x: 0.90, y: 0.22, kind: 'relay', label: 'IR-1' },
-      { x: 0.93, y: 0.50, kind: 'relay', label: 'IR-2' },
-      { x: 0.87, y: 0.78, kind: 'relay', label: 'IR-3' },
-      // Center elevated CDN / Bridge hops
-      { x: 0.50, y: 0.08, kind: 'cdn',   label: 'CDN' },
-      { x: 0.50, y: 0.91, kind: 'cdn',   label: 'MUX' },
-      // Left flank: Foreign / Origin nodes (Sky Blue)
-      { x: 0.10, y: 0.22, kind: 'origin', label: 'DE-1' },
-      { x: 0.07, y: 0.50, kind: 'origin', label: 'NL-1' },
-      { x: 0.13, y: 0.78, kind: 'origin', label: 'FI-1' },
+      // Right flank: Iran Relay / Edge Servers (Emerald)
+      { x: 0.90, y: 0.25, kind: 'relay',  icon: 'server', label: 'RELAY · IR' },
+      { x: 0.93, y: 0.52, kind: 'relay',  icon: 'router', label: 'EDGE · IR' },
+      { x: 0.88, y: 0.78, kind: 'relay',  icon: 'server', label: 'MUX · IR' },
+      // Open upper sky: CDN & Encrypted Tunnel bridge symbols (zero overlap with hero badges)
+      { x: 0.24, y: 0.10, kind: 'cdn',    icon: 'cloud',  label: 'CDN · EDGE' },
+      { x: 0.76, y: 0.10, kind: 'cdn',    icon: 'lock',   label: 'E2E · TLS' },
+      // Left flank: Foreign Origin Servers (Sky Blue)
+      { x: 0.10, y: 0.25, kind: 'origin', icon: 'globe',  label: 'ORIGIN · DE' },
+      { x: 0.07, y: 0.52, kind: 'origin', icon: 'shield', label: 'ORIGIN · NL' },
+      { x: 0.12, y: 0.78, kind: 'origin', icon: 'globe',  label: 'ORIGIN · FI' },
     ];
 
     // [fromIdx, toIdx, controlPointOffsetY (- arches up, + arches down)]
     const LINKS = [
-      [0, 5, -0.20], // High direct bridge across top
-      [0, 3, -0.08], // Relay -> CDN hop
-      [3, 5, -0.08], // CDN -> Origin hop
-      [1, 6, -0.14], // Mid-high reverse bridge
-      [1, 5, -0.06], // Cross failover arc
-      [2, 7,  0.14], // Low symmetric bridge
-      [2, 4,  0.07], // Relay -> Mux hop
-      [4, 7,  0.07], // Mux -> Origin hop
-      [0, 6, -0.04], // Secondary backup route
-      [2, 6,  0.06], // Failover backup route
+      [0, 4, -0.06], // Relay -> Encrypted TLS
+      [4, 3, -0.08], // Encrypted TLS -> CDN Bridge across top sky
+      [3, 5, -0.06], // CDN -> Foreign Origin
+      [0, 5, -0.15], // Direct high bridge across top
+      [1, 6, -0.11], // Mid reverse tunnel
+      [1, 5, -0.05], // Failover cross-arc
+      [2, 7,  0.11], // Low symmetric bridge
+      [0, 6, -0.03], // Secondary backup route
+      [2, 6,  0.05], // Failover backup route
     ];
 
     const packets = [];
@@ -234,19 +233,19 @@
     function spawnPackets() {
       packets.length = 0;
       for (let i = 0; i < LINKS.length; i++) {
-        // 1 forward (emerald) + staggered reverse (sky) packets
+        // Calm, unhurried network packet flow (~22-32s full traversal)
         packets.push({
           link: i,
-          t: (i * 0.17) % 1,
-          speed: 0.0014 + (i % 4) * 0.00032,
+          t: (i * 0.19) % 1,
+          speed: 0.00046 + (i % 4) * 0.00009,
           dir: i % 2 === 0 ? 1 : -1,
           color: i % 2 === 0 ? 'emerald' : 'sky',
         });
-        if (i % 2 === 0) {
+        if (i % 3 === 0) {
           packets.push({
             link: i,
-            t: ((i * 0.17) + 0.52) % 1,
-            speed: 0.00125 + (i % 3) * 0.00028,
+            t: ((i * 0.19) + 0.54) % 1,
+            speed: 0.00042 + (i % 3) * 0.00008,
             dir: -1,
             color: 'sky',
           });
@@ -268,7 +267,7 @@
 
     function nodePos(idx) {
       const n = NODES[idx];
-      const parallax = n.kind === 'cdn' ? 5 : 9;
+      const parallax = n.kind === 'cdn' ? 4 : 7;
       return {
         x: n.x * width + curMX * parallax,
         y: n.y * height + curMY * parallax,
@@ -283,6 +282,12 @@
       };
     }
 
+    function quadTangent(p0, cp, p1, t) {
+      const dx = 2 * (1 - t) * (cp.x - p0.x) + 2 * t * (p1.x - cp.x);
+      const dy = 2 * (1 - t) * (cp.y - p0.y) + 2 * t * (p1.y - cp.y);
+      return Math.atan2(dy, dx);
+    }
+
     function linkGeom(linkIdx) {
       const [a, b, bend] = LINKS[linkIdx];
       const p0 = nodePos(a);
@@ -294,21 +299,125 @@
       return { p0, cp, p1, a, b };
     }
 
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // Crisp Lucide-style vector network symbols centered at (cx, cy)
+    function drawNetworkSymbol(kind, cx, cy, strokeCol) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = strokeCol;
+      ctx.fillStyle = strokeCol;
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (kind === 'server') {
+        // 2-unit stacked server rack blades with status LEDs
+        drawRoundedRect(-7.5, -6.5, 15, 5.2, 1.5);
+        ctx.stroke();
+        drawRoundedRect(-7.5, 1.3, 15, 5.2, 1.5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-4.5, -3.9, 0.9, 0, Math.PI * 2);
+        ctx.arc(-4.5, 3.9, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(1.5, -3.9); ctx.lineTo(4.8, -3.9);
+        ctx.moveTo(1.5, 3.9);  ctx.lineTo(4.8, 3.9);
+        ctx.stroke();
+      } else if (kind === 'router') {
+        // Network router / edge relay gateway
+        drawRoundedRect(-7.5, 0.5, 15, 5.8, 1.6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-3.5, 0.5); ctx.lineTo(-3.5, -5.5);
+        ctx.moveTo(3.5, 0.5);  ctx.lineTo(3.5, -5.5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-3.5, -6.2, 1.1, 0, Math.PI * 2);
+        ctx.arc(3.5, -6.2, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(-4.2, 3.4, 0.9, 0, Math.PI * 2);
+        ctx.arc(-1.2, 3.4, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 'globe') {
+        // Global foreign origin node
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3.2, 7.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-7.0, 0); ctx.lineTo(7.0, 0);
+        ctx.stroke();
+      } else if (kind === 'shield') {
+        // Protected encrypted tunnel / firewall shield
+        ctx.beginPath();
+        ctx.moveTo(0, -7.5);
+        ctx.lineTo(6.4, -4.6);
+        ctx.lineTo(6.4, 0.6);
+        ctx.quadraticCurveTo(6.4, 5.5, 0, 7.8);
+        ctx.quadraticCurveTo(-6.4, 5.5, -6.4, 0.6);
+        ctx.lineTo(-6.4, -4.6);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-2.5, 0.2); ctx.lineTo(-0.5, 2.2); ctx.lineTo(3.0, -1.8);
+        ctx.stroke();
+      } else if (kind === 'cloud') {
+        // CDN edge cloud node
+        ctx.beginPath();
+        ctx.moveTo(-4.8, 4.5);
+        ctx.lineTo(4.6, 4.5);
+        ctx.arc(4.6, 1.4, 3.1, Math.PI * 0.5, -Math.PI * 0.5, true);
+        ctx.arc(0.4, -1.4, 4.1, -Math.PI * 0.15, Math.PI * 1.1, true);
+        ctx.arc(-4.8, 1.7, 2.8, -Math.PI * 0.5, Math.PI * 0.5, true);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (kind === 'lock') {
+        // End-to-end TLS / encrypted tunnel lock
+        drawRoundedRect(-5.6, -1.0, 11.2, 7.6, 1.8);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -1.2, 3.4, Math.PI, 0, false);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 2.8, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function drawFrame(advance) {
       const isLight = root.dataset.theme === 'light';
+      const compact = width < 760;
       ctx.clearRect(0, 0, width, height);
 
-      // Gentle mouse drift smoothing
-      curMX += (mouseX - curMX) * 0.04;
-      curMY += (mouseY - curMY) * 0.04;
+      // Very gentle mouse drift smoothing
+      curMX += (mouseX - curMX) * 0.025;
+      curMY += (mouseY - curMY) * 0.025;
 
-      const arcStroke = isLight ? 'rgba(15, 23, 42, 0.085)' : 'rgba(148, 163, 184, 0.13)';
+      const arcStroke = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
       const emRGB = isLight ? '5, 150, 105' : '52, 211, 153';
       const skyRGB = isLight ? '2, 132, 199' : '56, 189, 248';
       const cdnRGB = isLight ? '100, 116, 139' : '161, 161, 170';
+      const nodeFill = isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(12, 12, 15, 0.88)';
+      const lblCol = isLight ? 'rgba(71, 85, 105, 0.65)' : 'rgba(161, 161, 170, 0.56)';
 
-      // 1. Draw delicate curved tunnel arcs
+      // 1. Draw delicate dashed curved tunnel paths
+      ctx.save();
       ctx.lineWidth = 1;
+      ctx.setLineDash([4, 6]);
       for (let i = 0; i < LINKS.length; i++) {
         const g = linkGeom(i);
         ctx.beginPath();
@@ -317,13 +426,14 @@
         ctx.strokeStyle = arcStroke;
         ctx.stroke();
       }
+      ctx.restore();
 
-      // 2. Draw subtle node arrival ripples
+      // 2. Draw calm node arrival ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         if (advance) {
-          rp.r += 0.34;
-          rp.alpha -= 0.012;
+          rp.r += 0.14;
+          rp.alpha -= 0.0045;
         }
         if (rp.alpha <= 0) {
           ripples.splice(i, 1);
@@ -337,7 +447,7 @@
         ctx.stroke();
       }
 
-      // 3. Draw gliding encrypted data packets along arcs
+      // 3. Draw slow, directional encrypted network packet frames gliding along arcs
       for (let i = 0; i < packets.length; i++) {
         const pk = packets[i];
         if (advance) {
@@ -345,14 +455,14 @@
           if (pk.t > 1) {
             pk.t = 0;
             const targetIdx = LINKS[pk.link][1];
-            if (ripples.length < 10) {
-              ripples.push({ nodeIdx: targetIdx, r: 4, alpha: 0.42, rgb: pk.color === 'emerald' ? emRGB : skyRGB });
+            if (ripples.length < 8) {
+              ripples.push({ nodeIdx: targetIdx, r: 16, alpha: 0.34, rgb: pk.color === 'emerald' ? emRGB : skyRGB });
             }
           } else if (pk.t < 0) {
             pk.t = 1;
             const targetIdx = LINKS[pk.link][0];
-            if (ripples.length < 10) {
-              ripples.push({ nodeIdx: targetIdx, r: 4, alpha: 0.42, rgb: pk.color === 'emerald' ? emRGB : skyRGB });
+            if (ripples.length < 8) {
+              ripples.push({ nodeIdx: targetIdx, r: 16, alpha: 0.34, rgb: pk.color === 'emerald' ? emRGB : skyRGB });
             }
           }
         }
@@ -360,57 +470,70 @@
         const g = linkGeom(pk.link);
         const rgb = pk.color === 'emerald' ? emRGB : skyRGB;
 
-        // Curved fading comet tail
+        // Soft curved trailing stream
         const steps = 10;
-        const tailLen = 0.09;
+        const tailLen = 0.075;
         for (let s = steps; s >= 1; s--) {
           const frac = s / steps;
           const tt = pk.t - pk.dir * tailLen * frac;
           if (tt < 0 || tt > 1) continue;
           const pt = quadPoint(g.p0, g.cp, g.p1, tt);
-          const a = (1 - frac) * (isLight ? 0.32 : 0.45);
+          const a = (1 - frac) * (isLight ? 0.24 : 0.34);
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 1.3 + (1 - frac) * 0.9, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, 1.0 + (1 - frac) * 0.7, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
           ctx.fill();
         }
 
-        // Crisp glowing packet head
+        // Directional packet capsule aligned to curve tangent
         const head = quadPoint(g.p0, g.cp, g.p1, pk.t);
-        const glow = ctx.createRadialGradient(head.x, head.y, 0.5, head.x, head.y, 9);
-        glow.addColorStop(0, `rgba(${rgb}, ${isLight ? 0.55 : 0.72})`);
+        const angle = quadTangent(g.p0, g.cp, g.p1, pk.t);
+
+        const glow = ctx.createRadialGradient(head.x, head.y, 0.5, head.x, head.y, 10);
+        glow.addColorStop(0, `rgba(${rgb}, ${isLight ? 0.42 : 0.56})`);
         glow.addColorStop(1, `rgba(${rgb}, 0)`);
         ctx.beginPath();
-        ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, 10, 0, Math.PI * 2);
         ctx.fillStyle = glow;
         ctx.fill();
 
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb}, 0.95)`;
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(angle);
+        drawRoundedRect(-4.5, -1.7, 9, 3.4, 1.7);
+        ctx.fillStyle = `rgba(${rgb}, 0.92)`;
         ctx.fill();
+        ctx.restore();
       }
 
-      // 4. Draw subtle Relay / CDN / Origin server nodes
+      // 4. Draw crisp vector Network Nodes (Server, Router, Cloud, Lock, Globe, Shield)
       for (let i = 0; i < NODES.length; i++) {
         const n = NODES[i];
+        if (compact && n.kind === 'cdn') continue;
         const pos = nodePos(i);
         const rgb = n.kind === 'relay' ? emRGB : (n.kind === 'origin' ? skyRGB : cdnRGB);
+        const box = n.kind === 'cdn' ? 28 : 34;
+        const half = box / 2;
 
-        // Outer subtle ring
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, n.kind === 'cdn' ? 5.5 : 7, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb}, ${isLight ? 0.12 : 0.14})`;
+        // Clean shadcn rounded tile container
+        drawRoundedRect(pos.x - half, pos.y - half, box, box, 9);
+        ctx.fillStyle = nodeFill;
         ctx.fill();
-        ctx.strokeStyle = `rgba(${rgb}, ${isLight ? 0.34 : 0.42})`;
+        ctx.strokeStyle = `rgba(${rgb}, ${isLight ? 0.32 : 0.38})`;
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Inner core dot
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, n.kind === 'cdn' ? 2.2 : 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb}, 0.92)`;
-        ctx.fill();
+        // Crisp vector network icon inside
+        drawNetworkSymbol(n.icon, pos.x, pos.y, `rgba(${rgb}, ${isLight ? 0.85 : 0.88})`);
+
+        // Subtle monospace node tag below on desktop
+        if (!compact && n.kind !== 'cdn') {
+          ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = lblCol;
+          ctx.fillText(n.label, pos.x, pos.y + half + 6);
+        }
       }
     }
 

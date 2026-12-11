@@ -785,14 +785,14 @@ html[lang="en"] [data-lang="fa"] { display: none !important; }
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-dasharray: 5 7;
-  animation: beamForward 1.6s linear infinite;
+  animation: beamForward 3.6s linear infinite;
 }
 .topo-link .beam-rev {
   stroke: var(--sky);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-dasharray: 5 7;
-  animation: beamReverse 1.9s linear infinite;
+  animation: beamReverse 4.2s linear infinite;
 }
 @keyframes beamForward {
   from { stroke-dashoffset: 24; }
