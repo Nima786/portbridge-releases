@@ -5,7 +5,7 @@
   const INSTALL_CMD = 'bash <(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)';
 
   let lang = localStorage.getItem('pb_site_lang') || 'fa';
-  let theme = localStorage.getItem('pb_site_theme') || 'dark';
+  let theme = localStorage.getItem('pb_site_theme_v2') || 'light';
 
   const btnLang = document.getElementById('btn-lang');
   const btnTheme = document.getElementById('btn-theme');
@@ -31,7 +31,9 @@
       iconSun.style.display = theme === 'dark' ? 'block' : 'none';
       iconMoon.style.display = theme === 'dark' ? 'none' : 'block';
     }
-    localStorage.setItem('pb_site_theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.content = theme === 'dark' ? '#09090b' : '#ffffff';
+    localStorage.setItem('pb_site_theme_v2', theme);
   }
 
   if (btnLang) {
@@ -227,32 +229,34 @@
       [2, 6,  0.05], // Failover backup route
     ];
 
-    const packets = [];
-    const ripples = [];
+    const streams = [];
+    const nodeGlows = new Float32Array(NODES.length);
 
-    function spawnPackets() {
-      packets.length = 0;
+    function spawnStreams() {
+      streams.length = 0;
       for (let i = 0; i < LINKS.length; i++) {
-        // Ultra-calm ambient network packet drift (~65-90s full traversal)
-        packets.push({
+        // Calm, continuous fiber-optic encrypted data beams (~55-80s traversal)
+        streams.push({
           link: i,
-          t: (i * 0.19) % 1,
-          speed: 0.00018 + (i % 4) * 0.00003,
+          t: (i * 0.21) % 1,
+          speed: 0.00022 + (i % 4) * 0.000035,
+          len: 0.22 + (i % 3) * 0.04,
           dir: i % 2 === 0 ? 1 : -1,
           color: i % 2 === 0 ? 'emerald' : 'sky',
         });
         if (i % 3 === 0) {
-          packets.push({
+          streams.push({
             link: i,
-            t: ((i * 0.19) + 0.54) % 1,
-            speed: 0.00016 + (i % 3) * 0.00003,
+            t: ((i * 0.21) + 0.55) % 1,
+            speed: 0.00019 + (i % 3) * 0.00003,
+            len: 0.20,
             dir: -1,
             color: 'sky',
           });
         }
       }
     }
-    spawnPackets();
+    spawnStreams();
 
     function resize() {
       if (!heroBand) return;
@@ -398,6 +402,16 @@
       ctx.restore();
     }
 
+    function drawCurveSegment(g, tStart, tEnd, steps) {
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const tt = tStart + (tEnd - tStart) * (s / steps);
+        const pt = quadPoint(g.p0, g.cp, g.p1, tt);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+    }
+
     function drawFrame(advance) {
       const isLight = root.dataset.theme === 'light';
       const compact = width < 760;
@@ -407,17 +421,23 @@
       curMX += (mouseX - curMX) * 0.025;
       curMY += (mouseY - curMY) * 0.025;
 
-      const arcStroke = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)';
+      const arcStroke = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.13)';
       const emRGB = isLight ? '5, 150, 105' : '52, 211, 153';
       const skyRGB = isLight ? '2, 132, 199' : '56, 189, 248';
-      const cdnRGB = isLight ? '100, 116, 139' : '161, 161, 170';
-      const nodeFill = isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(12, 12, 15, 0.88)';
-      const lblCol = isLight ? 'rgba(71, 85, 105, 0.65)' : 'rgba(161, 161, 170, 0.56)';
+      const cdnRGB = isLight ? '71, 85, 105' : '161, 161, 170';
+      const nodeFill = isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(12, 12, 15, 0.90)';
+      const lblCol = isLight ? 'rgba(71, 85, 105, 0.72)' : 'rgba(161, 161, 170, 0.58)';
 
-      // 1. Draw delicate dashed curved tunnel paths
+      // Decay subtle node arrival glow
+      if (advance) {
+        for (let i = 0; i < nodeGlows.length; i++) {
+          if (nodeGlows[i] > 0) nodeGlows[i] = Math.max(0, nodeGlows[i] - 0.012);
+        }
+      }
+
+      // 1. Draw delicate hairline tunnel cables
       ctx.save();
       ctx.lineWidth = 1;
-      ctx.setLineDash([4, 6]);
       for (let i = 0; i < LINKS.length; i++) {
         const g = linkGeom(i);
         ctx.beginPath();
@@ -428,106 +448,100 @@
       }
       ctx.restore();
 
-      // 2. Draw calm node arrival ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const rp = ripples[i];
+      // 2. Draw smooth flowing fiber-optic connection beams (no floating dots!)
+      for (let i = 0; i < streams.length; i++) {
+        const st = streams[i];
         if (advance) {
-          rp.r += 0.08;
-          rp.alpha -= 0.0028;
-        }
-        if (rp.alpha <= 0) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        const pos = nodePos(rp.nodeIdx);
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${rp.rgb}, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      // 3. Draw slow, directional encrypted network packet frames gliding along arcs
-      for (let i = 0; i < packets.length; i++) {
-        const pk = packets[i];
-        if (advance) {
-          pk.t += pk.speed * pk.dir;
-          if (pk.t > 1) {
-            pk.t = 0;
-            const targetIdx = LINKS[pk.link][1];
-            if (ripples.length < 8) {
-              ripples.push({ nodeIdx: targetIdx, r: 16, alpha: 0.34, rgb: pk.color === 'emerald' ? emRGB : skyRGB });
-            }
-          } else if (pk.t < 0) {
-            pk.t = 1;
-            const targetIdx = LINKS[pk.link][0];
-            if (ripples.length < 8) {
-              ripples.push({ nodeIdx: targetIdx, r: 16, alpha: 0.34, rgb: pk.color === 'emerald' ? emRGB : skyRGB });
-            }
+          st.t += st.speed * st.dir;
+          if (st.t > 1 + st.len) {
+            st.t = 0;
+            nodeGlows[LINKS[st.link][1]] = 1;
+          } else if (st.t < -st.len) {
+            st.t = 1;
+            nodeGlows[LINKS[st.link][0]] = 1;
           }
         }
 
-        const g = linkGeom(pk.link);
-        const rgb = pk.color === 'emerald' ? emRGB : skyRGB;
+        const headT = st.t;
+        const tailT = st.t - st.dir * st.len;
+        const aT = Math.max(0, Math.min(1, Math.min(headT, tailT)));
+        const bT = Math.max(0, Math.min(1, Math.max(headT, tailT)));
+        if (bT - aT < 0.008) continue;
 
-        // Soft curved trailing stream
-        const steps = 10;
-        const tailLen = 0.075;
-        for (let s = steps; s >= 1; s--) {
-          const frac = s / steps;
-          const tt = pk.t - pk.dir * tailLen * frac;
-          if (tt < 0 || tt > 1) continue;
-          const pt = quadPoint(g.p0, g.cp, g.p1, tt);
-          const a = (1 - frac) * (isLight ? 0.24 : 0.34);
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 1.0 + (1 - frac) * 0.7, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
-          ctx.fill();
-        }
+        const g = linkGeom(st.link);
+        const rgb = st.color === 'emerald' ? emRGB : skyRGB;
+        const startPt = quadPoint(g.p0, g.cp, g.p1, st.dir > 0 ? aT : bT);
+        const endPt = quadPoint(g.p0, g.cp, g.p1, st.dir > 0 ? bT : aT);
 
-        // Directional packet capsule aligned to curve tangent
-        const head = quadPoint(g.p0, g.cp, g.p1, pk.t);
-        const angle = quadTangent(g.p0, g.cp, g.p1, pk.t);
-
-        const glow = ctx.createRadialGradient(head.x, head.y, 0.5, head.x, head.y, 10);
-        glow.addColorStop(0, `rgba(${rgb}, ${isLight ? 0.42 : 0.56})`);
-        glow.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, 10, 0, Math.PI * 2);
-        ctx.fillStyle = glow;
-        ctx.fill();
+        // Soft outer optical bloom ribbon
+        const bloomGrad = ctx.createLinearGradient(startPt.x, startPt.y, endPt.x, endPt.y);
+        bloomGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+        bloomGrad.addColorStop(0.55, `rgba(${rgb}, ${isLight ? 0.14 : 0.18})`);
+        bloomGrad.addColorStop(0.92, `rgba(${rgb}, ${isLight ? 0.28 : 0.34})`);
+        bloomGrad.addColorStop(1, `rgba(${rgb}, 0)`);
 
         ctx.save();
-        ctx.translate(head.x, head.y);
-        ctx.rotate(angle);
-        drawRoundedRect(-4.5, -1.7, 9, 3.4, 1.7);
-        ctx.fillStyle = `rgba(${rgb}, 0.92)`;
-        ctx.fill();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        drawCurveSegment(g, aT, bT, 18);
+        ctx.strokeStyle = bloomGrad;
+        ctx.lineWidth = 5.5;
+        ctx.stroke();
+
+        // Crisp core data-stream fiber beam
+        const coreGrad = ctx.createLinearGradient(startPt.x, startPt.y, endPt.x, endPt.y);
+        coreGrad.addColorStop(0, `rgba(${rgb}, 0)`);
+        coreGrad.addColorStop(0.45, `rgba(${rgb}, ${isLight ? 0.38 : 0.45})`);
+        coreGrad.addColorStop(0.92, `rgba(${rgb}, ${isLight ? 0.85 : 0.92})`);
+        coreGrad.addColorStop(1, `rgba(${rgb}, 0)`);
+
+        drawCurveSegment(g, aT, bT, 18);
+        ctx.strokeStyle = coreGrad;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
         ctx.restore();
       }
 
-      // 4. Draw crisp vector Network Nodes (Server, Router, Cloud, Lock, Globe, Shield)
+      // 3. Draw crisp vector Network Nodes (Server, Router, Cloud, Lock, Globe, Shield)
       for (let i = 0; i < NODES.length; i++) {
         const n = NODES[i];
-        if (compact && n.kind === 'cdn') continue;
+        if (compact) continue;
         const pos = nodePos(i);
         const rgb = n.kind === 'relay' ? emRGB : (n.kind === 'origin' ? skyRGB : cdnRGB);
         const box = n.kind === 'cdn' ? 28 : 34;
         const half = box / 2;
+        const glowAmt = nodeGlows[i];
+
+        // Subtle outer halo when a data stream arrives
+        if (glowAmt > 0.02) {
+          drawRoundedRect(pos.x - half - 3, pos.y - half - 3, box + 6, box + 6, 12);
+          ctx.strokeStyle = `rgba(${rgb}, ${(glowAmt * (isLight ? 0.32 : 0.42)).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
 
         // Clean shadcn rounded tile container
+        ctx.save();
+        if (isLight) {
+          ctx.shadowColor = 'rgba(15, 23, 42, 0.06)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 2;
+        }
         drawRoundedRect(pos.x - half, pos.y - half, box, box, 9);
         ctx.fillStyle = nodeFill;
         ctx.fill();
-        ctx.strokeStyle = `rgba(${rgb}, ${isLight ? 0.32 : 0.38})`;
+        ctx.restore();
+
+        drawRoundedRect(pos.x - half, pos.y - half, box, box, 9);
+        ctx.strokeStyle = `rgba(${rgb}, ${(isLight ? 0.32 : 0.38) + glowAmt * 0.28})`;
         ctx.lineWidth = 1;
         ctx.stroke();
 
         // Crisp vector network icon inside
-        drawNetworkSymbol(n.icon, pos.x, pos.y, `rgba(${rgb}, ${isLight ? 0.85 : 0.88})`);
+        drawNetworkSymbol(n.icon, pos.x, pos.y, `rgba(${rgb}, ${isLight ? 0.88 : 0.90})`);
 
-        // Subtle monospace node tag below on desktop
-        if (!compact && n.kind !== 'cdn') {
+        // Subtle monospace node tag below
+        if (n.kind !== 'cdn') {
           ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
