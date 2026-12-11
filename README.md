@@ -1,13 +1,20 @@
 <div align="center">
 
-# PortBridge
+<a href="https://nima786.github.io/portbridge-releases/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.png">
+    <img alt="PortBridge — پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت سرورها و پروکسی تلگرام" src="./assets/banner-light.png" width="100%">
+  </picture>
+</a>
 
-**پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت ناوگان سرورها، آزمایشگاه کانفیگ Direct، پروکسی وب تلگرام و مدیریت CDN**
+<br>
 
-*High-performance Reverse & Direct Tunneling, Multi-Server Web Panel, Direct Config Lab + 1-Click 3X-UI Push, Native Telegram WebProxy (`tg://webproxy`), Smart Auto-Heal, and Cloudflare / Bunny / Fastly CDN Management.*
+[![Website](https://img.shields.io/badge/Website-PortBridge%20Docs-059669?style=for-the-badge)](https://nima786.github.io/portbridge-releases/)
+[![Releases](https://img.shields.io/github/v/release/Nima786/portbridge-releases?label=Latest%20Release&color=1d4ed8&style=for-the-badge)](https://github.com/Nima786/portbridge-releases/releases/latest)
+[![Telegram Bot](https://img.shields.io/badge/Telegram-@portbridge__bot-26A5E4?logo=telegram&logoColor=white&style=for-the-badge)](https://t.me/portbridge_bot)
 
-[![Releases](https://img.shields.io/github/v/release/Nima786/portbridge-releases?label=Latest%20Release&color=1d4ed8)](https://github.com/Nima786/portbridge-releases/releases/latest)
-[![Telegram Bot](https://img.shields.io/badge/Telegram-@portbridge__bot-26A5E4?logo=telegram&logoColor=white)](https://t.me/portbridge_bot)
+**[🌐 مشاهده راهنما با فونت فارسی وزیرمتن (سایت رسمی)](https://nima786.github.io/portbridge-releases/)**
 
 **[🇮🇷 راهنمای کامل فارسی](#-راهنمای-فارسی-portbridge)** &nbsp;·&nbsp; **[🇬🇧 English Overview](#-english-overview)** &nbsp;·&nbsp; **[⚡ نصب سریع](#-نصب-سریع-یک-دستور)** &nbsp;·&nbsp; **[💎 نسخه رایگان و Pro](#-مقایسه-نسخه-رایگان-و-حرفه‌ای)**
 

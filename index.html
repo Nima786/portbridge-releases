@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortBridge — پلتفرم جامع تانل، پنل مدیریت سرورها، آزمایشگاه Direct و پروکسی تلگرام</title>
+  <meta name="description" content="پلتفرم جامع تانل معکوس و مستقیم PortBridge همراه با پنل وب مدرن، آزمایشگاه Direct Config Lab با ارسال به 3X-UI، پروکسی وب تلگرام، Auto-Heal و مدیریت Cloudflare / Bunny / Fastly.">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./assets/Vazirmatn.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #070d19;
+      --bg-elev: #0f172a;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --bg-soft: rgba(30, 41, 59, 0.72);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(95, 176, 255, 0.45);
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-ink: #93c5fd;
+      --ok: #4fd18b;
+      --ok-soft: rgba(79, 209, 139, 0.14);
+      --ok-border: rgba(79, 209, 139, 0.36);
+      --code-bg: #020617;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.36);
+      --glow-a: rgba(59, 130, 246, 0.18);
+      --glow-b: rgba(79, 209, 139, 0.14);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2f7;
+      --text: #0f172a;
+      --muted: #334155;
+      --subtle: #475569;
+      --border: #d8e1ec;
+      --border-strong: #93c5fd;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --accent-ink: #1e40af;
+      --ok: #047857;
+      --ok-soft: #d1fae5;
+      --ok-border: #6ee7b7;
+      --code-bg: #0f172a;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --glow-a: rgba(59, 130, 246, 0.12);
+      --glow-b: rgba(16, 185, 129, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+    /* Ambient top glow */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px 360px at 14% 4%, var(--glow-a), transparent 70%),
+        radial-gradient(560px 340px at 86% 12%, var(--glow-b), transparent 70%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      height: 68px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.lg { padding: 12px 22px; font-size: 15px; border-radius: 13px; }
+    .btn.sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 36px;
+      text-align: center;
+    }
+    .release-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .hero h1 {
+      margin: 0 auto 16px;
+      max-width: 860px;
+      font-size: clamp(28px, 4.3vw, 44px);
+      font-weight: 850;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      margin: 0 auto 28px;
+      max-width: 760px;
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    /* Install command box */
+    .install-box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--code-bg);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      text-align: left;
+      direction: ltr;
+    }
+    .install-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: #94a3b8;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .install-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .install-row code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      color: #e2e8f0;
+      word-break: break-all;
+      flex: 1;
+      min-width: 220px;
+    }
+    .copy-btn {
+      background: #2563eb;
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: #1d4ed8; }
+    .copy-btn.copied { background: #059669; }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 34px;
+    }
+    .sec-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(23px, 3vw, 31px);
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .sec-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    /* Feature cards */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .feat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.85;
+    }
+    .feat-list {
+      margin: 4px 0 0;
+      padding-inline-start: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .feat-list strong { color: var(--text); }
+
+    /* Comparison table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 14.5px;
+    }
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg-soft);
+      font-weight: 800;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: 0; }
+    td.center, th.center { text-align: center; }
+    .pro-col { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    .check { color: var(--ok); font-weight: 800; font-size: 16px; }
+    .dash { color: var(--subtle); }
+
+    /* Steps strip */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 26px;
+    }
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .step-card h4 { margin: 0 0 6px; font-size: 16px; font-weight: 800; }
+    .step-card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .guarantee {
+      margin-top: 22px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.85;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--subtle);
+      font-size: 14px;
+    }
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 600;
+    }
+    .foot-links a:hover { color: var(--text); }
+
+    [data-lang="en"] { display: none; }
+    html[lang="en"] [data-lang="fa"] { display: none; }
+    html[lang="en"] [data-lang="en"] { display: revert; }
+
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 36px; }
+      .card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <header class="nav-wrap">
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="./assets/icon.svg" alt="PortBridge">
+        <span class="ltr">PortBridge</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" data-lang="fa">امکانات</a>
+        <a href="#install" data-lang="fa">نصب سریع</a>
+        <a href="#plans" data-lang="fa">مقایسه پلن‌ها</a>
+        <a href="#activate" data-lang="fa">فعال‌سازی لایسنس</a>
+
+        <a href="#features" data-lang="en">Features</a>
+        <a href="#install" data-lang="en">Quick Install</a>
+        <a href="#plans" data-lang="en">Plans</a>
+        <a href="#activate" data-lang="en">Licensing</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" id="btn-lang" class="btn sm">EN</button>
+        <button type="button" id="btn-theme" class="btn sm" aria-label="Toggle theme">☀️</button>
+        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary sm">
+          <span data-lang="fa">ربات تلگرام</span>
+          <span data-lang="en">Telegram Bot</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero" id="install">
+      <div class="release-pill">
+        <span class="pulse-dot"></span>
+        <span data-lang="fa">آخرین نسخه رسمی: <strong id="ver-fa" class="ltr">Latest</strong> · نصب تک‌دستوری روی لینوکس</span>
+        <span data-lang="en">Latest Release: <strong id="ver-en" class="ltr">Latest</strong> · Linux amd64 &amp; arm64</span>
+      </div>
+
+      <h1 data-lang="fa">پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت ناوگان سرورها و پروکسی وب تلگرام</h1>
+      <h1 data-lang="en">All-in-One Reverse &amp; Direct Tunneling, Multi-Server Web Panel, Direct Config Lab &amp; Telegram WebProxy</h1>
+
+      <p class="hero-sub" data-lang="fa">
+        ابزار <span class="ltr">PortBridge</span> تمام نیازهای مدیریت سرورهای ایران و خارج را در یک برنامه سبک با پنل وب گرافیکی جمع کرده است: از تانل‌های ضد اختلال و <span class="ltr">Auto-Heal</span> گرفته تا آزمایشگاه <span class="ltr">Direct Config Lab</span> با ارسال یک‌کلیکی به <span class="ltr">3X-UI</span>، پروکسی بومی تلگرام و مدیریت کامل <span class="ltr">Cloudflare / Bunny / Fastly</span>.
+      </p>
+      <p class="hero-sub" data-lang="en">
+        Built in Go for unreliable and filtered networks: combine a high-speed tunnel engine, centralized multi-server Web Panel, isolated Direct Config Lab with 1-click 3X-UI deployment, native <code>tg://webproxy</code>, and Cloudflare / Bunny / Fastly CDN management in one binary.
+      </p>
+
+      <div class="hero-cta">
+        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary lg">
+          <span data-lang="fa">🤖 ورود به ربات رسمی <span class="ltr">@portbridge_bot</span></span>
+          <span data-lang="en">🤖 Open @portbridge_bot</span>
+        </a>
+        <a href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener" class="btn lg">
+          <span data-lang="fa">📦 دانلود آخرین نسخه از گیت‌هاب</span>
+          <span data-lang="en">📦 Latest GitHub Release</span>
+        </a>
+        <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" class="btn lg">
+          <span data-lang="fa">📄 صفحه مخزن گیت‌هاب</span>
+          <span data-lang="en">📄 GitHub Repository</span>
+        </a>
+      </div>
+
+      <div class="install-box">
+        <div class="install-top">
+          <span>Ubuntu / Debian / CentOS (amd64 &amp; arm64 · run as root)</span>
+          <span>Install &amp; Update</span>
+        </div>
+        <div class="install-row">
+          <code id="install-cmd">bash &lt;(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)</code>
+          <button type="button" id="btn-copy" class="copy-btn">📋 کپی دستور نصب</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="sec-head">
+        <h2 data-lang="fa">امکانات کلیدی سامانه PortBridge</h2>
+        <p data-lang="fa">هر آنچه برای ساخت، تست، پایش و پایداری تانل‌ها و سرورهای خود نیاز دارید، در یک محیط ساده و یکپارچه.</p>
+
+        <h2 data-lang="en">Everything You Need in One Platform</h2>
+        <p data-lang="en">No sprawling shell scripts or fragmented tools — deploy, test, monitor, and auto-heal your entire fleet from one clean web panel.</p>
+      </div>
+
+      <div class="feat-grid">
+        <article class="card">
+          <div class="feat-icon">🖥️</div>
+          <h3 data-lang="fa">پنل وب مدرن و مدیریت متمرکز سرورها</h3>
+          <h3 data-lang="en">Centralized Web Panel &amp; Fleet Management</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>افزودن خودکار سرورها:</strong> اتصال سرورهای ایران و خارج با چند کلیک از داخل پنل.</li>
+            <li><strong>نصب آفلاین روی سرور ایران:</strong> بدون نیاز به دسترسی سرور ایران به گیت‌هاب.</li>
+            <li><strong>مانیتورینگ زنده:</strong> نمایش لحظه‌ای <span class="ltr">CPU</span>، رم، ترافیک، کاربران آنلاین و سرعت.</li>
+            <li><strong>آپدیت یک‌کلیکی همه سرورها:</strong> به‌روزرسانی امن کل ناوگان بدون از دست رفتن تنظیمات.</li>
+            <li><strong>دامنه اختصاصی با <span class="ltr">SSL</span> رایگان:</strong> همراه با مسیر مخفی ورود (<span class="ltr">Secret Path</span>).</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>Auto SSH Provisioning:</strong> Add Relay &amp; Foreign servers in seconds, including offline bundle install for restricted servers.</li>
+            <li><strong>Live Telemetry:</strong> Real-time CPU, RAM, bandwidth, active sessions, and unique client IP counters.</li>
+            <li><strong>1-Click Fleet Updates:</strong> Rolling updates across panel and every connected agent.</li>
+            <li><strong>Auto Let's Encrypt SSL:</strong> Custom panel domain plus secret login path protection.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="feat-icon">⚡</div>
+          <h3 data-lang="fa">تانل‌های هوشمند مستقیم و معکوس</h3>
+          <h3 data-lang="en">Direct &amp; Reverse Anti-Censorship Tunnels</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>پشتیبانی از هر دو حالت <span class="ltr">Direct</span> و <span class="ltr">Reverse</span> (مستقیم و معکوس):</strong> بدون نیاز به باز بودن پورت تانل روی سرور خارج در حالت معکوس.</li>
+            <li><strong>استتار ترافیک با <span class="ltr">Fake TLS</span> و <span class="ltr">HTTPS</span> (مخفی‌سازی کامل):</strong> به همراه محافظت <span class="ltr">Real-Website</span>.</li>
+            <li><strong>پروتکل‌های مدرن:</strong> شامل <span class="ltr">WebSocket</span>، <span class="ltr">XHTTP</span>، <span class="ltr">gRPC</span>، <span class="ltr">HTTP/3</span>، <span class="ltr">KCP+FEC</span> و <span class="ltr">WebRTC</span>.</li>
+            <li><strong>ابزار هوشمند <span class="ltr">Find Best Tunnel Mode</span>:</strong> تست خودکار مسیرها و یافتن پرسرعت‌ترین پروتکل روی شبکه شما.</li>
+            <li><strong>حفظ <span class="ltr">IP</span> واقعی کاربران:</strong> با <span class="ltr">PROXY Protocol</span> و پشتیبانی از تانل چندمرحله‌ای (<span class="ltr">Multi-Hop</span>).</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>Both Direct &amp; Reverse Modes:</strong> Keep foreign tunnel ports closed when running reverse mode.</li>
+            <li><strong>Full Transport Suite:</strong> Fake TLS website disguise, WebSocket, XHTTP, gRPC, HTTP/3, KCP+FEC, WebRTC, and Asymmetric dual-path.</li>
+            <li><strong>Find Best Tunnel Mode:</strong> Automated probing to discover the fastest reliable transport between your two servers.</li>
+            <li><strong>PROXY Protocol &amp; Multi-Hop:</strong> Preserve real user IPs and chain relays effortlessly.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="feat-icon">🔄</div>
+          <h3 data-lang="fa">سیستم Auto-Heal و Failover خودکار</h3>
+          <h3 data-lang="en">Smart Auto-Heal &amp; Automatic Failover</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>پایش واقعی جریان داده:</strong> تشخیص دقیق اختلال و استال شدن ترافیک (نه صرفاً پینگ ساده).</li>
+            <li><strong>جابه‌جایی خودکار مسیر:</strong> سوئیچ آنی به مسیر پشتیبان (<span class="ltr">CDN</span> یا <span class="ltr">IP</span> دوم) هنگام فیلترینگ یا قطعی.</li>
+            <li><strong>بازگشت پایدار:</strong> بررسی پیوسته مسیر اصلی و حفظ پایداری ارتباط کاربران.</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>Real Data-Flow Probing:</strong> Detects silent drops and DPI stalls beyond basic ping checks.</li>
+            <li><strong>Automatic Route Failover:</strong> Shifts traffic to backup CDN or secondary routes instantly when the primary path degrades.</li>
+            <li><strong>Zero-Touch Recovery:</strong> Keeps active users connected without manual intervention.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="feat-icon">🧪</div>
+          <h3 data-lang="fa">آزمایشگاه Direct Config Lab و ارسال به 3X-UI</h3>
+          <h3 data-lang="en">Direct Config Lab + 1-Click 3X-UI Push</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>محیط تست کاملاً ایزوله:</strong> تست کانفیگ‌های جدید بدون کوچک‌ترین تغییری در <span class="ltr">3X-UI</span> اصلی.</li>
+            <li><strong>تولید خودکار کانفیگ‌ها:</strong> شامل <span class="ltr">VLESS Reality</span>، <span class="ltr">XHTTP</span>، <span class="ltr">WS</span>، <span class="ltr">gRPC</span>، <span class="ltr">TLS Fragment</span> و <span class="ltr">CDN</span>.</li>
+            <li><strong>صفحه تست مهمان بدون لاگین:</strong> تست آسان روی همراه اول، ایرانسل، رایتل و شاتل با لینک سابسکریپشن موقت.</li>
+            <li><strong>انتقال یک‌کلیکی به <span class="ltr">3X-UI</span>:</strong> دائمی کردن کانفیگ برنده و پاک‌سازی خودکار فایل‌های موقت آزمایشگاه.</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>Isolated Temporary Xray Lab:</strong> Benchmark modern protocols without touching your live 3X-UI config.</li>
+            <li><strong>Auto-Provisioned Protocols:</strong> VLESS Reality, XHTTP, WS, gRPC, TLS Fragmentation, and Cloudflare / Bunny / Fastly CDN endpoints.</li>
+            <li><strong>Zero-Login Guest Test Portal:</strong> Share a temporary test page to compare performance across local mobile &amp; home ISPs.</li>
+            <li><strong>1-Click 3X-UI Push:</strong> Promote the winning config directly into 3X-UI and auto-clean temporary certs &amp; DNS records.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="feat-icon">✈️</div>
+          <h3 data-lang="fa">پروکسی وب بومی تلگرام (tg://webproxy)</h3>
+          <h3 data-lang="en">Native Telegram WebProxy (tg://webproxy)</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>بدون نیاز به <span class="ltr">MTProxy</span> قدیمی و <span class="ltr">VPN</span>:</strong> اتصال مستقیم، رسمی و پرسرعت داخل تلگرام.</li>
+            <li><strong>پشتیبانی از ۳ مسیر مختلف:</strong> شامل <span class="ltr">Bunny CDN</span>، <span class="ltr">Cloudflare CDN</span> و <span class="ltr">Direct TLS</span>.</li>
+            <li><strong>سازگار با پورت اشغال‌شده ۴۴۳:</strong> ساخت خودکار <span class="ltr">Cloudflare Origin Rules</span> روی پورت دلخواه.</li>
+            <li><strong>اشتراک‌گذاری سریع:</strong> تولید لینک مستقیم، <span class="ltr">QR Code</span> و چرخش آنی کلید (<span class="ltr">Rotate Secret</span>).</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>Modern Official Telegram WebProxy:</strong> Fast direct Telegram connectivity with no legacy MTProxy required.</li>
+            <li><strong>3 Provisioning Modes:</strong> Bunny CDN, Cloudflare CDN (with automatic Origin Rules even if port 443 is busy), and Direct TLS.</li>
+            <li><strong>Instant Sharing:</strong> One-tap <code>t.me/webproxy</code> &amp; <code>tg://webproxy</code> links, QR codes, and live secret rotation.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="feat-icon">☁️</div>
+          <h3 data-lang="fa">مدیریت CDNها و اسکنر محلی IP تمیز</h3>
+          <h3 data-lang="en">CDN Managers &amp; Local ISP Clean-IP Scanner</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>مدیریت یکپارچه <span class="ltr">Cloudflare</span>، <span class="ltr">Bunny</span> و <span class="ltr">Fastly</span>:</strong> با ذخیره رمزنگاری‌شده کلیدهای <span class="ltr">API</span>.</li>
+            <li><strong>تنظیم خودکار <span class="ltr">DNS</span> و <span class="ltr">Pull Zone</span>:</strong> همراه با فعال‌سازی <span class="ltr">WebSocket</span>، <span class="ltr">Cache Bypass</span> و <span class="ltr">SSL</span> رایگان.</li>
+            <li><strong>اسکنر مستقل <span class="ltr">portbridge-scan</span>:</strong> تست واقعی <span class="ltr">TLS</span>، پینگ، دانلود و آپلود مستقیم از اینترنت خانگی یا موبایل روی ویندوز، مک، لینوکس و اندروید (<span class="ltr">Termux</span>).</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>Built-in Cloudflare, Bunny &amp; Fastly Managers:</strong> Manage DNS, Bunny Pull Zones, and Fastly VCL services with AES-256-GCM encrypted credentials.</li>
+            <li><strong>Standalone Local ISP Scanner:</strong> Cross-platform <code>portbridge-scan</code> binaries for Windows, macOS, Linux, and Termux to benchmark real edge IPs on your own ISP.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="feat-icon">🛡️</div>
+          <h3 data-lang="fa">امنیت، تیونینگ BBR، سهمیه و بکاپ</h3>
+          <h3 data-lang="en">Security, BBR Tuning, Quotas &amp; Backups</h3>
+          <ul class="feat-list" data-lang="fa">
+            <li><strong>تیونینگ یک‌کلیکی شبکه:</strong> فعال‌سازی خودکار <span class="ltr">BBR</span> و بهینه‌سازی کرنل لینوکس.</li>
+            <li><strong>فایروال هوشمند و محافظ ضد سوءاستفاده:</strong> قفل خودکار پورت‌ها و محدودیت تعداد <span class="ltr">IP</span> همزمان.</li>
+            <li><strong>سهمیه ترافیک (<span class="ltr">Quotas</span>) و اعلان تلگرام:</strong> مدیریت دقیق مصرف و دریافت هشدارهای فوری.</li>
+            <li><strong>بکاپ و انتقال کامل پنل:</strong> خروجی رمزنگاری‌شده جهت بازیابی سریع روی سرور جدید.</li>
+          </ul>
+          <ul class="feat-list" data-lang="en">
+            <li><strong>1-Click BBR &amp; Kernel Tuning:</strong> Optimize TCP buffers and congestion control automatically.</li>
+            <li><strong>Firewall &amp; Abuse Guard:</strong> Automated <code>iptables</code> port locking, traffic quotas, and per-IP concurrency limits.</li>
+            <li><strong>Encrypted Backups &amp; Alerts:</strong> Full panel migration backups and real-time Telegram notifications.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- PLANS -->
+    <section id="plans">
+      <div class="sec-head">
+        <h2 data-lang="fa">مقایسه نسخه رایگان و حرفه‌ای</h2>
+        <p data-lang="fa">نسخه رایگان برای شروع و استفاده شخصی همیشه رایگان است؛ هر زمان آماده توسعه بودید به نسخه حرفه‌ای ارتقا دهید.</p>
+
+        <h2 data-lang="en">Free vs Pro &amp; Agency Plans</h2>
+        <p data-lang="en">Start free forever with 2 servers &amp; 2 tunnels, or unlock the full Pro toolkit anytime via @portbridge_bot.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-lang="fa">قابلیت</th>
+              <th class="center" data-lang="fa">نسخه رایگان (Free)</th>
+              <th class="center pro-col" data-lang="fa">نسخه حرفه‌ای (Pro)</th>
+              <th class="center" data-lang="fa">نمایندگی / دائمی (Agency &amp; Lifetime)</th>
+
+              <th data-lang="en">Feature</th>
+              <th class="center" data-lang="en">Free</th>
+              <th class="center pro-col" data-lang="en">Pro</th>
+              <th class="center" data-lang="en">Agency / Lifetime</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-lang="fa">تعداد سرورها</td>
+              <td class="center" data-lang="fa">تا <strong>۲ سرور</strong> (۱ ایران + ۱ خارج)</td>
+              <td class="center pro-col" data-lang="fa">تا <strong>۲۰ سرور</strong></td>
+              <td class="center" data-lang="fa"><strong>نامحدود</strong></td>
+
+              <td data-lang="en">Managed Servers</td>
+              <td class="center" data-lang="en">Up to <strong>2</strong> (1 Relay + 1 Foreign)</td>
+              <td class="center pro-col" data-lang="en">Up to <strong>20</strong></td>
+              <td class="center" data-lang="en"><strong>Unlimited</strong></td>
+            </tr>
+            <tr>
+              <td data-lang="fa">تعداد تانل‌ها</td>
+              <td class="center" data-lang="fa">تا <strong>۲ تانل</strong></td>
+              <td class="center pro-col" data-lang="fa"><strong>نامحدود</strong></td>
+              <td class="center" data-lang="fa"><strong>نامحدود</strong></td>
+
+              <td data-lang="en">Active Tunnels</td>
+              <td class="center" data-lang="en">Up to <strong>2</strong></td>
+              <td class="center pro-col" data-lang="en"><strong>Unlimited</strong></td>
+              <td class="center" data-lang="en"><strong>Unlimited</strong></td>
+            </tr>
+            <tr>
+              <td data-lang="fa">پنل وب، مانیتورینگ زنده، تست سرعت، <span class="ltr">BBR</span> و فایروال</td>
+              <td class="center check" data-lang="fa">✓</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Web Panel, Live Metrics, Speedtest, BBR &amp; Firewall</td>
+              <td class="center check" data-lang="en">✓</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+            <tr>
+              <td data-lang="fa">ابزار <span class="ltr">Find Best Tunnel Mode</span> و اسکن <span class="ltr">SNI</span></td>
+              <td class="center check" data-lang="fa">✓</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Find Best Tunnel Mode &amp; SNI Scanner</td>
+              <td class="center check" data-lang="en">✓</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+            <tr>
+              <td data-lang="fa">آزمایشگاه <span class="ltr">Direct Config Lab</span> و ارسال یک‌کلیکی به <span class="ltr">3X-UI</span></td>
+              <td class="center dash" data-lang="fa">—</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Direct Config Lab + 1-Click 3X-UI Push</td>
+              <td class="center dash" data-lang="en">—</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+            <tr>
+              <td data-lang="fa">پروکسی وب تلگرام (<span class="ltr">tg://webproxy</span> روی <span class="ltr">CF / Bunny / TLS</span>)</td>
+              <td class="center dash" data-lang="fa">—</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Native Telegram WebProxy (CF / Bunny / Direct TLS)</td>
+              <td class="center dash" data-lang="en">—</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+            <tr>
+              <td data-lang="fa">سیستم <span class="ltr">Auto-Heal</span> و <span class="ltr">Failover</span> هوشمند</td>
+              <td class="center dash" data-lang="fa">—</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Smart Auto-Heal &amp; Failover</td>
+              <td class="center dash" data-lang="en">—</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+            <tr>
+              <td data-lang="fa">مدیریت <span class="ltr">Cloudflare / Bunny / Fastly CDN</span> و اسکنر <span class="ltr">Clean-IP</span></td>
+              <td class="center dash" data-lang="fa">—</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Cloudflare / Bunny / Fastly Managers &amp; Clean-IP Integration</td>
+              <td class="center dash" data-lang="en">—</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+            <tr>
+              <td data-lang="fa">سهمیه ترافیک و محافظ ضد سوءاستفاده (<span class="ltr">Quotas &amp; Abuse Guard</span>)</td>
+              <td class="center dash" data-lang="fa">—</td>
+              <td class="center pro-col check" data-lang="fa">✓</td>
+              <td class="center check" data-lang="fa">✓</td>
+
+              <td data-lang="en">Traffic Quotas &amp; Per-IP Abuse Guard</td>
+              <td class="center dash" data-lang="en">—</td>
+              <td class="center pro-col check" data-lang="en">✓</td>
+              <td class="center check" data-lang="en">✓</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ACTIVATION -->
+    <section id="activate">
+      <div class="sec-head">
+        <h2 data-lang="fa">نحوه فعال‌سازی و انتقال لایسنس</h2>
+        <p data-lang="fa">در کمتر از یک دقیقه بدون نیاز به اتصال دائم پنل به سرور خارجی.</p>
+
+        <h2 data-lang="en">Activate or Transfer Your License</h2>
+        <p data-lang="en">Fast activation and self-service VPS transfer right inside @portbridge_bot.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">۱</div>
+          <h4 data-lang="fa">کپی شناسه پنل (<span class="ltr">Panel ID</span>)</h4>
+          <p data-lang="fa">در پنل وب وارد بخش <strong class="ltr">Settings ← License</strong> شوید و کد <code class="ltr">PB-XXXX-XXXX-XXXX</code> خود را کپی کنید.</p>
+          <h4 data-lang="en">Copy Your Panel ID</h4>
+          <p data-lang="en">Open <strong>Settings → License</strong> in your PortBridge Web Panel and copy your <code>PB-XXXX-XXXX-XXXX</code> ID.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">۲</div>
+          <h4 data-lang="fa">ثبت درخواست در ربات تلگرام</h4>
+          <p data-lang="fa">وارد ربات <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener"><strong class="ltr">@portbridge_bot</strong></a> شوید و از پورتال، پلن دلخواه خود را ثبت کنید.</p>
+          <h4 data-lang="en">Request via @portbridge_bot</h4>
+          <p data-lang="en">Open <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener"><strong>@portbridge_bot</strong></a>, launch the portal, and submit your Panel ID.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">۳</div>
+          <h4 data-lang="fa">فعال‌سازی آفلاین در پنل</h4>
+          <p data-lang="fa">کلید امضاشده (<code class="ltr">PB1....</code>) را در پنل جای‌گذاری کرده و روی <strong>Activate</strong> بزنید.</p>
+          <h4 data-lang="en">Activate Offline</h4>
+          <p data-lang="en">Paste your signed <code>PB1....</code> key in your panel and click <strong>Activate License</strong>.</p>
+        </div>
+      </div>
+
+      <div class="guarantee" data-lang="fa">
+        🔒 <strong>تضمین پایداری و انتقال سرور:</strong> بررسی لایسنس با امضای دیجیتال <span class="ltr">Ed25519</span> و <strong>به‌صورت کاملاً آفلاین</strong> روی پنل انجام می‌شود؛ بنابراین هنگام اختلال یا قطعی اینترنت بین‌الملل، هیچ تانل فعالی هرگز متوقف نمی‌شود. در صورت تعویض سرور <span class="ltr">VPS</span> نیز می‌توانید مستقیماً از داخل ربات <strong class="ltr">@portbridge_bot</strong> لایسنس خود را به سرور جدید منتقل کنید.
+      </div>
+      <div class="guarantee" data-lang="en">
+        🔒 <strong>100% Offline Verification &amp; Easy Server Transfer:</strong> Licenses are cryptographically verified offline using Ed25519 — active tunnels never stop during internet outages. Moving to a new VPS? Request or complete a license transfer directly inside <strong>@portbridge_bot</strong>.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-row">
+      <div>
+        <strong class="ltr">PortBridge</strong> ·
+        <span data-lang="fa">پلتفرم جامع تانل و پنل مدیریت سرورها</span>
+        <span data-lang="en">All-in-One Tunneling &amp; Server Fleet Platform</span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener">Docs</a>
+        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener">@portbridge_bot</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const btnLang = document.getElementById('btn-lang');
+      const btnTheme = document.getElementById('btn-theme');
+      const btnCopy = document.getElementById('btn-copy');
+      const installCmd = 'bash <(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)';
+
+      let lang = localStorage.getItem('pb_lang') || 'fa';
+      let theme = localStorage.getItem('pb_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+      function applyLang() {
+        root.lang = lang;
+        root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        btnLang.textContent = lang === 'fa' ? 'EN' : 'فارسی';
+        btnCopy.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        btnCopy.textContent = lang === 'fa' ? '📋 کپی دستور نصب' : '📋 Copy Install Command';
+        localStorage.setItem('pb_lang', lang);
+      }
+
+      function applyTheme() {
+        root.dataset.theme = theme;
+        btnTheme.textContent = theme === 'dark' ? '☀️' : '🌙';
+        localStorage.setItem('pb_theme', theme);
+      }
+
+      btnLang.addEventListener('click', () => {
+        lang = lang === 'fa' ? 'en' : 'fa';
+        applyLang();
+      });
+
+      btnTheme.addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+
+      btnCopy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(installCmd);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = installCmd;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        btnCopy.classList.add('copied');
+        btnCopy.textContent = lang === 'fa' ? '✓ کپی شد!' : '✓ Copied!';
+        setTimeout(() => {
+          btnCopy.classList.remove('copied');
+          btnCopy.dir = lang === 'fa' ? 'rtl' : 'ltr';
+        btnCopy.textContent = lang === 'fa' ? '📋 کپی دستور نصب' : '📋 Copy Install Command';
+        }, 2000);
+      });
+
+      applyTheme();
+      applyLang();
+
+      // Fetch latest release tag live from public GitHub API (graceful fallback)
+      fetch('https://api.github.com/repos/Nima786/portbridge-releases/releases/latest')
+        .then((r) => r.ok ? r.json() : null)
+        .then((d) => {
+          if (d && d.tag_name) {
+            document.getElementById('ver-fa').textContent = d.tag_name;
+            document.getElementById('ver-en').textContent = d.tag_name;
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
