@@ -200,63 +200,25 @@
     let curMX = 0;
     let curMY = 0;
 
-    // Normalized network topology placed cleanly around flanks & upper/lower arch
-    // so central typography remains razor-sharp and unobstructed.
+    // Ultra-minimalist PortBridge arch: 2 iconic nodes (Relay <-> Origin)
+    // joined by twin arches soaring cleanly in open sky ABOVE the hero badges — zero text crossing!
     const NODES = [
-      // Right flank: Iran Relay / Edge Servers (Emerald)
-      { x: 0.90, y: 0.25, kind: 'relay',  icon: 'server', label: 'RELAY · IR' },
-      { x: 0.93, y: 0.52, kind: 'relay',  icon: 'router', label: 'EDGE · IR' },
-      { x: 0.88, y: 0.78, kind: 'relay',  icon: 'server', label: 'MUX · IR' },
-      // Open upper sky: CDN & Encrypted Tunnel bridge symbols (zero overlap with hero badges)
-      { x: 0.24, y: 0.10, kind: 'cdn',    icon: 'cloud',  label: 'CDN · EDGE' },
-      { x: 0.76, y: 0.10, kind: 'cdn',    icon: 'lock',   label: 'E2E · TLS' },
-      // Left flank: Foreign Origin Servers (Sky Blue)
-      { x: 0.10, y: 0.25, kind: 'origin', icon: 'globe',  label: 'ORIGIN · DE' },
-      { x: 0.07, y: 0.52, kind: 'origin', icon: 'shield', label: 'ORIGIN · NL' },
-      { x: 0.12, y: 0.78, kind: 'origin', icon: 'globe',  label: 'ORIGIN · FI' },
+      { x: 0.88, y: 0.21, kind: 'relay',  icon: 'server', label: 'RELAY' },
+      { x: 0.12, y: 0.21, kind: 'origin', icon: 'globe',  label: 'ORIGIN' },
     ];
 
-    // [fromIdx, toIdx, controlPointOffsetY (- arches up, + arches down)]
+    // Two calm parallel bridge arches soaring cleanly above the badges (peak y ~ 0.03..0.06)
     const LINKS = [
-      [0, 4, -0.06], // Relay -> Encrypted TLS
-      [4, 3, -0.08], // Encrypted TLS -> CDN Bridge across top sky
-      [3, 5, -0.06], // CDN -> Foreign Origin
-      [0, 5, -0.15], // Direct high bridge across top
-      [1, 6, -0.11], // Mid reverse tunnel
-      [1, 5, -0.05], // Failover cross-arc
-      [2, 7,  0.11], // Low symmetric bridge
-      [0, 6, -0.03], // Secondary backup route
-      [2, 6,  0.05], // Failover backup route
+      [0, 1, -0.35], // Primary upper bridge arch (Direct / Relay -> Origin)
+      [0, 1, -0.29], // Subtle inner return arch (Reverse / Origin -> Relay)
     ];
 
-    const streams = [];
+    const streams = [
+      // Just 2 serene, unhurried optical beams — one each way
+      { link: 0, t: 0.15, speed: 0.00024, len: 0.18, dir:  1, color: 'emerald' },
+      { link: 1, t: 0.72, speed: 0.00020, len: 0.16, dir: -1, color: 'sky' },
+    ];
     const nodeGlows = new Float32Array(NODES.length);
-
-    function spawnStreams() {
-      streams.length = 0;
-      for (let i = 0; i < LINKS.length; i++) {
-        // Calm, continuous fiber-optic encrypted data beams (~55-80s traversal)
-        streams.push({
-          link: i,
-          t: (i * 0.21) % 1,
-          speed: 0.00022 + (i % 4) * 0.000035,
-          len: 0.22 + (i % 3) * 0.04,
-          dir: i % 2 === 0 ? 1 : -1,
-          color: i % 2 === 0 ? 'emerald' : 'sky',
-        });
-        if (i % 3 === 0) {
-          streams.push({
-            link: i,
-            t: ((i * 0.21) + 0.55) % 1,
-            speed: 0.00019 + (i % 3) * 0.00003,
-            len: 0.20,
-            dir: -1,
-            color: 'sky',
-          });
-        }
-      }
-    }
-    spawnStreams();
 
     function resize() {
       if (!heroBand) return;
