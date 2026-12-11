@@ -4,8 +4,20 @@
   const root = document.documentElement;
   const INSTALL_CMD = 'bash <(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)';
 
-  let lang = localStorage.getItem('pb_site_lang') || 'fa';
-  let theme = localStorage.getItem('pb_site_theme_v2') || 'light';
+  function safeGet(k, fallback) {
+    try { return localStorage.getItem(k) || fallback; } catch (_) { return fallback; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (_) {}
+  }
+
+  let lang = safeGet('pb_site_lang', 'fa');
+  let theme = safeGet('pb_site_theme_v2', 'light');
+  let copyTimer = null;
+  let redrawCanvas = null;
+
+  const TITLE_FA = 'PortBridge — پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت سرورها، آزمایشگاه Direct و پروکسی تلگرام';
+  const TITLE_EN = 'PortBridge — Unified Tunnel Engine, Multi-Server Web Panel, Direct Lab & Telegram WebProxy';
 
   const btnLang = document.getElementById('btn-lang');
   const btnTheme = document.getElementById('btn-theme');
@@ -19,10 +31,14 @@
   function applyLang() {
     root.lang = lang;
     root.dir = lang === 'fa' ? 'rtl' : 'ltr';
+    document.title = lang === 'fa' ? TITLE_FA : TITLE_EN;
     if (btnLang) btnLang.textContent = lang === 'fa' ? 'EN' : 'فارسی';
-    if (copyLbl) copyLbl.textContent = lang === 'fa' ? 'کپی دستور' : 'Copy';
+    if (copyLbl) {
+      const copied = btnCopy && btnCopy.classList.contains('copied');
+      copyLbl.textContent = copied ? (lang === 'fa' ? 'کپی شد!' : 'Copied!') : (lang === 'fa' ? 'کپی دستور' : 'Copy');
+    }
     if (btnCopy) btnCopy.dir = lang === 'fa' ? 'rtl' : 'ltr';
-    localStorage.setItem('pb_site_lang', lang);
+    safeSet('pb_site_lang', lang);
   }
 
   function applyTheme() {
@@ -33,7 +49,8 @@
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.content = theme === 'dark' ? '#09090b' : '#ffffff';
-    localStorage.setItem('pb_site_theme_v2', theme);
+    safeSet('pb_site_theme_v2', theme);
+    if (typeof redrawCanvas === 'function') redrawCanvas();
   }
 
   if (btnLang) {
@@ -79,7 +96,8 @@
       }
       btnCopy.classList.add('copied');
       if (copyLbl) copyLbl.textContent = lang === 'fa' ? 'کپی شد!' : 'Copied!';
-      setTimeout(() => {
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
         btnCopy.classList.remove('copied');
         if (copyLbl) copyLbl.textContent = lang === 'fa' ? 'کپی دستور' : 'Copy';
       }, 2000);
@@ -374,18 +392,21 @@
       }
     }
 
-    function drawFrame(advance) {
+    function drawFrame(advance, dtScale) {
       const isLight = root.dataset.theme === 'light';
-      const compact = width < 760;
+      const compact = width < 1180;
       ctx.clearRect(0, 0, width, height);
+      // Keep tablet & mobile heroes completely crisp with zero overlapping icons/wires.
+      if (compact) return;
 
+      const step = dtScale || 1;
       // Very gentle mouse drift smoothing
-      curMX += (mouseX - curMX) * 0.025;
-      curMY += (mouseY - curMY) * 0.025;
+      curMX += (mouseX - curMX) * Math.min(1, 0.025 * step);
+      curMY += (mouseY - curMY) * Math.min(1, 0.025 * step);
 
       const arcStroke = isLight ? 'rgba(15, 23, 42, 0.09)' : 'rgba(148, 163, 184, 0.13)';
-      const emRGB = isLight ? '5, 150, 105' : '52, 211, 153';
-      const skyRGB = isLight ? '2, 132, 199' : '56, 189, 248';
+      const emRGB = isLight ? '4, 120, 87' : '52, 211, 153';
+      const skyRGB = isLight ? '3, 105, 161' : '56, 189, 248';
       const cdnRGB = isLight ? '71, 85, 105' : '161, 161, 170';
       const nodeFill = isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(12, 12, 15, 0.90)';
       const lblCol = isLight ? 'rgba(71, 85, 105, 0.72)' : 'rgba(161, 161, 170, 0.58)';
@@ -393,7 +414,7 @@
       // Decay subtle node arrival glow
       if (advance) {
         for (let i = 0; i < nodeGlows.length; i++) {
-          if (nodeGlows[i] > 0) nodeGlows[i] = Math.max(0, nodeGlows[i] - 0.012);
+          if (nodeGlows[i] > 0) nodeGlows[i] = Math.max(0, nodeGlows[i] - 0.012 * step);
         }
       }
 
@@ -414,7 +435,7 @@
       for (let i = 0; i < streams.length; i++) {
         const st = streams[i];
         if (advance) {
-          st.t += st.speed * st.dir;
+          st.t += st.speed * st.dir * step;
           if (st.t > 1 + st.len) {
             st.t = 0;
             nodeGlows[LINKS[st.link][1]] = 1;
@@ -513,32 +534,47 @@
       }
     }
 
-    function loop() {
+    let lastTs = 0;
+    function loop(ts) {
       if (!visible || document.hidden) {
         rafId = 0;
+        lastTs = 0;
         return;
       }
-      drawFrame(true);
+      const dtMs = lastTs ? Math.min(50, Math.max(4, ts - lastTs)) : 16.6667;
+      lastTs = ts;
+      drawFrame(true, dtMs / 16.6667);
       rafId = window.requestAnimationFrame(loop);
     }
 
     function start() {
       if (reducedMotion) {
-        drawFrame(false);
+        drawFrame(false, 1);
         return;
       }
       if (!rafId && visible && !document.hidden) {
+        lastTs = 0;
         rafId = window.requestAnimationFrame(loop);
       }
     }
+
+    redrawCanvas = () => {
+      if (reducedMotion) drawFrame(false, 1);
+    };
 
     resize();
     start();
 
     window.addEventListener('resize', () => {
       resize();
-      if (reducedMotion) drawFrame(false);
+      if (reducedMotion) drawFrame(false, 1);
     });
+    if (heroBand && 'ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        resize();
+        if (reducedMotion) drawFrame(false, 1);
+      }).observe(heroBand);
+    }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) start();
@@ -546,6 +582,7 @@
 
     if (heroBand) {
       heroBand.addEventListener('pointermove', (ev) => {
+        if (ev.pointerType === 'touch') return;
         const r = heroBand.getBoundingClientRect();
         mouseX = ((ev.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
         mouseY = ((ev.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;

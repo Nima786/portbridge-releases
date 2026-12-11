@@ -7,7 +7,7 @@
   <meta name="description" content="پلتفرم جامع تانل معکوس و مستقیم PortBridge همراه با پنل وب مدرن، آزمایشگاه Direct Config Lab با ارسال یک‌کلیکی به 3X-UI، پروکسی بومی تلگرام، Auto-Heal و مدیریت CDNهای Cloudflare / Bunny / Fastly.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=7">
+  <link rel="stylesheet" href="./assets/site.css?v=8">
 </head>
 <body>
 
@@ -43,10 +43,10 @@
         <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" class="btn icon-only nav-gh-btn" aria-label="GitHub Repository" title="GitHub Releases">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
         </a>
-        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary sm">
+        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary sm nav-tg-btn" aria-label="Telegram Bot">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <span data-lang="fa">ربات تلگرام</span>
-          <span data-lang="en">Telegram Bot</span>
+          <span class="nav-tg-lbl" data-lang="fa">ربات تلگرام</span>
+          <span class="nav-tg-lbl" data-lang="en">Telegram Bot</span>
         </a>
         <button type="button" id="btn-mobile-menu" class="btn icon-only mobile-toggle" aria-expanded="false" aria-label="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -59,10 +59,14 @@
       <a href="#architecture" data-lang="fa">ویژگی‌های فنی</a>
       <a href="#pricing" data-lang="fa">پلن‌ها و لایسنس</a>
       <a href="#faq" data-lang="fa">سوالات متداول</a>
+      <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener" data-lang="fa">مستندات</a>
+      <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" data-lang="fa">مخزن گیت‌هاب</a>
       <a href="#platform" data-lang="en">Platform</a>
       <a href="#architecture" data-lang="en">Capabilities</a>
       <a href="#pricing" data-lang="en">Pricing</a>
       <a href="#faq" data-lang="en">FAQ</a>
+      <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener" data-lang="en">Docs</a>
+      <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" data-lang="en">GitHub Repository</a>
     </div>
   </header>
 
@@ -271,8 +275,8 @@
               <div class="mock-body">
                 <div class="mock-srv-row">
                   <div class="mock-srv-info">
-                    <div class="mock-srv-title"><span class="live-dot"></span><span>سرور ایران — تهران</span> <span class="chip-stat sky ltr">Relay</span></div>
-                    <div class="mock-srv-sub ltr">v0.17.118 · BBR On · Firewall Locked</div>
+                    <div class="mock-srv-title"><span class="live-dot"></span><span data-lang="fa">سرور ایران — تهران</span><span data-lang="en">Iran Relay — Tehran</span> <span class="chip-stat sky ltr">Relay</span></div>
+                    <div class="mock-srv-sub ltr"><span data-live-version>v0.17.118</span> · BBR On · Firewall Locked</div>
                   </div>
                   <div class="mock-metrics ltr">
                     <span class="chip-stat">CPU 14%</span>
@@ -282,7 +286,7 @@
                 </div>
                 <div class="mock-srv-row">
                   <div class="mock-srv-info">
-                    <div class="mock-srv-title"><span class="live-dot"></span><span>سرور آلمان — فرانکفورت</span> <span class="chip-stat ltr">Foreign</span></div>
+                    <div class="mock-srv-title"><span class="live-dot"></span><span data-lang="fa">سرور آلمان — فرانکفورت</span><span data-lang="en">Germany — Frankfurt</span> <span class="chip-stat ltr">Foreign</span></div>
                     <div class="mock-srv-sub ltr">3X-UI Connected · Direct Lab Ready</div>
                   </div>
                   <div class="mock-metrics ltr">
@@ -293,7 +297,7 @@
                 </div>
                 <div class="mock-srv-row">
                   <div class="mock-srv-info">
-                    <div class="mock-srv-title"><span class="live-dot"></span><span>سرور هلند — آمستردام</span> <span class="chip-stat ltr">Foreign</span></div>
+                    <div class="mock-srv-title"><span class="live-dot"></span><span data-lang="fa">سرور هلند — آمستردام</span><span data-lang="en">Netherlands — Amsterdam</span> <span class="chip-stat ltr">Foreign</span></div>
                     <div class="mock-srv-sub ltr">Telegram WebProxy Active · Auto-Heal Standby</div>
                   </div>
                   <div class="mock-metrics ltr">
@@ -503,15 +507,13 @@
                   </div>
                   <span class="chip-stat ok ltr">Live</span>
                 </div>
-                <div class="mini-term">
-<span class="dim"># One-click Telegram connect link</span>
+                <pre class="mini-term"><span class="dim"># One-click Telegram connect link</span>
 <span class="sky">https://t.me/webproxy</span>?server=tg.yourdomain.com&amp;port=443&amp;secret=<span class="ok">ee••••••••••••</span>
 
 <span class="dim"># Supported provisioning modes</span>
 <span class="ok">✓</span> Cloudflare CDN (Auto DNS + Origin Rule)
 <span class="ok">✓</span> Bunny CDN Pull Zone (Auto WebSocket + SSL)
-<span class="ok">✓</span> Direct Let's Encrypt TLS
-                </div>
+<span class="ok">✓</span> Direct Let's Encrypt TLS</pre>
               </div>
             </div>
           </div>
@@ -524,7 +526,7 @@
               <span data-lang="fa">مدیریت چندگانه CDN + اسکنر واقعی</span>
               <span data-lang="en">Multi-CDN &amp; Local ISP Benchmark</span>
             </span>
-            <h3 data-lang="fa">مدیریت Cloudflare، Bunny و Fastly کنار اسکنر محلی IP تمیز</h3>
+            <h3 data-lang="fa">مدیریت <span class="ltr">Cloudflare</span>، <span class="ltr">Bunny</span> و <span class="ltr">Fastly</span> کنار اسکنر محلی <span class="ltr">IP</span> تمیز</h3>
             <h3 data-lang="en">Automate Cloudflare, Bunny &amp; Fastly + Benchmark Clean Edge IPs Locally</h3>
             <p data-lang="fa">
               کلیدهای <span class="ltr">API</span> شما با الگوریتم <span class="ltr">AES-256-GCM</span> داخل پنل رمزنگاری می‌شوند و ساخت رکوردهای <span class="ltr">DNS</span>، <span class="ltr">Pull Zone</span>های بانی و سرویس‌های <span class="ltr">VCL</span> فستلی تماماً خودکار انجام می‌شود.
@@ -551,15 +553,13 @@
                 <span class="chip-stat ok ltr">CF · Bunny · Fastly</span>
               </div>
               <div class="mock-body">
-                <div class="mini-term">
-<span class="dim">$ ./portbridge-scan --provider cloudflare --top 5</span>
+                <pre class="mini-term"><span class="dim">$ ./portbridge-scan --provider cloudflare --top 5</span>
 <span class="sky">RANK  EDGE IP          TLS RTT    DOWNLOAD     UPLOAD</span>
 <span class="ok"> #1   104.18.xx.14     48 ms      94.6 Mbps    38.2 Mbps</span>
 <span class="ok"> #2   172.67.xx.91     53 ms      88.1 Mbps    34.9 Mbps</span>
  #3   162.159.xx.7     61 ms      76.4 Mbps    29.5 Mbps
 <span class="dim">-------------------------------------------------------</span>
-<span class="ok">✓</span> Ready to paste into PortBridge CDN Route or Direct Lab
-                </div>
+<span class="ok">✓</span> Ready to paste into PortBridge CDN Route or Direct Lab</pre>
               </div>
             </div>
           </div>
@@ -996,8 +996,8 @@
   <!-- =============================================================== FOOTER -->
   <footer class="site-footer">
     <div class="shell foot-grid">
-      <div style="display:flex;align-items:center;gap:10px">
-        <img src="./assets/icon.svg" alt="PortBridge" width="24" height="24" style="border-radius:6px">
+      <div class="foot-brand">
+        <img src="./assets/icon.svg" alt="PortBridge" width="24" height="24" style="border-radius:6px;flex-shrink:0">
         <strong class="ltr" style="color:var(--foreground)">PortBridge</strong>
         <span>·</span>
         <span data-lang="fa">پلتفرم جامع تانل، پنل مدیریت سرورها و پروکسی تلگرام</span>
@@ -1007,11 +1007,11 @@
         <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener">Docs</a>
-        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener">@portbridge_bot</a>
+        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="ltr">@portbridge_bot</a>
       </div>
     </div>
   </footer>
 
-  <script src="./assets/site.js?v=7"></script>
+  <script src="./assets/site.js?v=8"></script>
 </body>
 </html>

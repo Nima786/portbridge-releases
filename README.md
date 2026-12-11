@@ -2,9 +2,9 @@
 
 <a href="https://nima786.github.io/portbridge-releases/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.png">
-    <img alt="PortBridge — پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت سرورها و پروکسی تلگرام" src="./assets/banner-light.png" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://nima786.github.io/portbridge-releases/assets/banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="https://nima786.github.io/portbridge-releases/assets/banner-light.png">
+    <img alt="PortBridge — پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت سرورها و پروکسی تلگرام" src="https://nima786.github.io/portbridge-releases/assets/banner-light.png" width="100%">
   </picture>
 </a>
 
@@ -50,8 +50,8 @@
 - پشتیبانی از هر دو حالت **Direct** (اتصال از ایران به خارج) و **Reverse** (اتصال از خارج به ایران بدون نیاز به باز بودن پورت تانل روی سرور خارج).
 - **مجموعه کامل پروتکل‌های عبوری و استتار ترافیک:**
   - **استتار ترافیک با Fake TLS و HTTPS Website Disguise** (استتار ترافیک با SNI سایت‌های مجاز به همراه محافظت Real-Website)
-  - **پروتکل‌های مدرن WebSocket، XHTTP، gRPC و HTTP/3** (سازگار با مسیر مستقیم و شبکه‌های CDN)
-  - **حالت‌های ضد پکت‌لاس KCP + FEC، WebRTC و Asymmetric / Multi-Path** (مقاوم در برابر پکت‌لاس و اختلال بالا)
+  - **پروتکل‌های مدرن <span dir="ltr">WebSocket</span>، <span dir="ltr">XHTTP</span>، <span dir="ltr">gRPC</span> و <span dir="ltr">HTTP/3</span>** (سازگار با مسیر مستقیم و شبکه‌های CDN)
+  - **حالت‌های ضد پکت‌لاس <span dir="ltr">KCP + FEC</span>، <span dir="ltr">WebRTC</span> و <span dir="ltr">Asymmetric / Multi-Path</span>** (مقاوم در برابر پکت‌لاس و اختلال بالا)
   - حفظ IP واقعی کاربران با **PROXY Protocol** و پشتیبانی از Multi-Hop (تانل چندمرحله‌ای).
 - **ابزار هوشمند Find Best Tunnel Mode:** خودش تمام حالت‌ها و پورت‌ها را بین دو سرور تست می‌کند و سریع‌ترین و پایدارترین حالتی که از شبکه شما عبور می‌کند را به شما نشان می‌دهد.
 
@@ -61,7 +61,7 @@
 
 #### ۴. آزمایشگاه Direct Config Lab + ارسال یک‌کلیکی به 3X-UI
 - بدون کوچک‌ترین تغییری در 3X-UI اصلی، یک محیط تست کاملاً ایزوله و موقت روی سرور خارج می‌سازد.
-- به‌صورت خودکار انواع کانفیگ‌های مدرن (**VLESS Reality**، **XHTTP**، **WebSocket**، **gRPC**، **TLS Fragmentation** و مسیرهای **Cloudflare / Bunny / Fastly CDN**) را با گواهی SSL موقت و لینک سابسکریپشن آماده می‌کند.
+- به‌صورت خودکار انواع کانفیگ‌های مدرن (**<span dir="ltr">VLESS Reality</span>**، **<span dir="ltr">XHTTP</span>**، **<span dir="ltr">WebSocket</span>**، **<span dir="ltr">gRPC</span>**، **<span dir="ltr">TLS Fragmentation</span>** و مسیرهای **<span dir="ltr">Cloudflare / Bunny / Fastly CDN</span>**) را با گواهی SSL موقت و لینک سابسکریپشن آماده می‌کند.
 - یک **صفحه تست مهمان بدون نیاز به لاگین** می‌سازد تا شما یا کاربرانتان روی سیم‌کارت‌های مختلف (همراه اول، ایرانسل، رایتل، شاتل و…) تست بگیرید و دقیقاً ببینید کدام کانفیگ بهترین سرعت را دارد.
 - پس از پیدا کردن کانفیگ برنده، با **یک کلیک** همان کانفیگ را به پنل **3X-UI** منتقل و دائمی کنید (و تمام فایل‌ها، رکوردهای DNS و گواهی‌های موقت آزمایشگاه به‌طور خودکار پاک می‌شوند).
 
@@ -71,8 +71,8 @@
 - تولید آنی لینک یک‌کلیکی `https://t.me/webproxy`، لینک مستقیم `tg://webproxy` و **QR Code** به همراه قابلیت چرخش آنی کلید (Rotate Secret).
 
 #### ۶. مدیریت یکپارچه CDNها + اسکنر محلی IP تمیز
-- **مدیریت Cloudflare، Bunny CDN و Fastly** مستقیماً از داخل پنل وب (ذخیره رمزنگاری‌شده کلیدهای API با AES-256-GCM).
-- ساخت خودکار رکورد DNS، Pull Zoneهای Bunny (همراه با WebSocket، Cache Bypass و SSL رایگان) و سرویس‌های VCL در Fastly (همراه با Cache Bypass و Streaming Miss).
+- **مدیریت <span dir="ltr">Cloudflare</span>، <span dir="ltr">Bunny CDN</span> و <span dir="ltr">Fastly</span>** مستقیماً از داخل پنل وب (ذخیره رمزنگاری‌شده کلیدهای API با AES-256-GCM).
+- ساخت خودکار رکورد <span dir="ltr">DNS</span>، <span dir="ltr">Pull Zone</span>های بانی (همراه با <span dir="ltr">WebSocket</span>، <span dir="ltr">Cache Bypass</span> و <span dir="ltr">SSL</span> رایگان) و سرویس‌های <span dir="ltr">VCL</span> در فستلی (همراه با <span dir="ltr">Cache Bypass</span> و <span dir="ltr">Streaming Miss</span>).
 - **برنامه مستقل Local ISP Clean-IP Scanner** (برای ویندوز، مک، لینوکس و اندروید/Termux): تست واقعی TLS، پینگ، سرعت دانلود و آپلود برای Cloudflare، Bunny و Fastly مستقیماً از روی اینترنت خانگی یا هات‌اسپات موبایل خودتان!
 
 #### ۷. امنیت، تیونینگ شبکه، سهمیه و بکاپ کامل
@@ -113,8 +113,8 @@ bash <(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/
 | سهمیه ترافیک و محافظ ضد سوءاستفاده (**Quotas & Abuse Guard**) | — | ✅ | ✅ |
 
 #### نحوه فعال‌سازی لایسنس (کاملاً آفلاین)
-1. در پنل وب وارد بخش **Settings ← License & Plan** شوید و **Panel ID** خود (به شکل `PB-XXXX-XXXX-XXXX`) را کپی کنید.
-2. وارد ربات رسمی **[@portbridge_bot](https://t.me/portbridge_bot)** شوید، دکمه پورتال را بزنید و درخواست لایسنس ثبت کنید.
+1. در پنل وب وارد بخش **<span dir="ltr">Settings → License &amp; Plan</span>** شوید و **Panel ID** خود (به شکل `PB-XXXX-XXXX-XXXX`) را کپی کنید.
+2. وارد ربات رسمی **<span dir="ltr">[@portbridge_bot](https://t.me/portbridge_bot)</span>** شوید، دکمه پورتال را بزنید و درخواست لایسنس ثبت کنید.
 3. کلید امضاشده (`PB1....`) را در پنل وارد و فعال کنید.
 
 > 🔒 **تضمین پایداری:** بررسی لایسنس با امضای دیجیتال Ed25519 و **به‌صورت کاملاً آفلاین** روی پنل انجام می‌شود. در زمان اختلال یا قطعی اینترنت بین‌الملل، هیچ تانل فعالی هرگز متوقف یا محدود نمی‌شود و در صورت تغییر VPS می‌توانید از داخل ربات درخواست انتقال لایسنس به سرور جدید بدهید.
