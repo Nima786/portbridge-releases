@@ -78,12 +78,13 @@
     chart.width = Math.round((chart.clientWidth || 220) * Math.min(screen, 2));
     chart.height = Math.round((chart.clientHeight || 54) * Math.min(screen, 2));
     chartScale = Math.min(screen, 2);
-    const small = W < 700;
-    R = Math.min(W * (small ? 0.68 : 0.46), 580);
+    // The whole planet fits across, so it is never cut at the sides. Only its
+    // lower part may run past the bottom, where it fades into the page.
+    R = Math.min(W / 2 - 8, H * 0.58);
     cx = W / 2;
-    cy = R + (small ? 30 : 36);
-    // Tilt the globe so the routes sit in the visible upper part.
-    const want = H * (small ? 0.3 : 0.24);
+    cy = R + 8;
+    // Tilt the globe so the routes sit in the upper part.
+    const want = H * 0.36;
     pitch = 43 * RAD - Math.asin(Math.max(-1, Math.min(1, (cy - want) / R)));
     // The planet holds still: a slowly turning dot map shimmers and costs a full repaint.
     const yaw = 30 * RAD;
@@ -100,26 +101,20 @@
     const z = v[1] * sinP + z1 * cosP;
     return { x: cx + R * x, y: cy - R * y, z, vis: z >= 0 || x * x + y * y > 1 };
   }
+  // Hex colours only: the glow sprites add an alpha suffix to them.
   const THEMES = {
     dark: {
-      core: '#0f1b42', edge: '#04070f', rim: 'rgba(120,150,255,.6)', halo: '80,110,255', dot: '130,165,255',
-      direct: '#2ad9f0', back: '#3ee0a1', cdn: '#a77bff', bad: '#ff667a', wait: '#ffc24b', user: '#dbe5ff'
+      core: '#1a1a1f', edge: '#0d0d0f', rim: 'rgba(255,255,255,.2)', dot: '196,194,188',
+      direct: '#3ecf8e', back: '#f4f3ef', home: '#f4f3ef', cdn: '#ff5a1f', bad: '#ff5468', wait: '#f5c542', user: '#9e9da6'
     },
     light: {
-      core: '#ffffff', edge: '#e4ebfd', rim: 'rgba(52,97,240,.35)', halo: '80,120,255', dot: '52,84,170',
-      direct: '#0891b2', back: '#0a8f62', cdn: '#7a45f0', bad: '#d22f48', wait: '#b97a0c', user: '#3461f0'
+      core: '#ffffff', edge: '#f0f0ec', rim: 'rgba(18,18,20,.26)', dot: '52,52,58',
+      direct: '#0c8a59', back: '#1d5fd1', home: '#0c8a59', cdn: '#d9430a', bad: '#c9223b', wait: '#b07800', user: '#6b6b73'
     }
   };
   let color = THEMES.dark;
 
   function drawSphere() {
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.2);
-    halo.addColorStop(0, `rgba(${color.halo},.34)`);
-    halo.addColorStop(1, `rgba(${color.halo},0)`);
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.2, 0, Math.PI * 2);
-    ctx.fill();
     const body = ctx.createRadialGradient(cx, cy - R * 0.75, R * 0.1, cx, cy, R);
     body.addColorStop(0, color.core);
     body.addColorStop(1, color.edge);
@@ -166,13 +161,26 @@
     ctx.clearRect(0, 0, W, H);
     drawSphere();
     drawDots();
+    // Where the planet runs past the bottom, fade it out instead of stopping on a line.
+    if (cy + R > H) {
+      const fade = ctx.createLinearGradient(0, H * 0.62, 0, H);
+      fade.addColorStop(0, 'rgba(0,0,0,0)');
+      fade.addColorStop(1, 'rgba(0,0,0,1)');
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, H * 0.62, W, H * 0.38 + 1);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     ctx = fxCtx;
   }
 
   const sprites = new Map();
   // A soft light drawn from a ready-made image, far cheaper than a canvas shadow.
   function glow(x, y, radius, stroke, alpha) {
-    let sprite = sprites.get(stroke);
+    // On white a wide halo reads as a smudge, so the light theme gets a tighter one.
+    const tight = color === THEMES.light;
+    const key = `${stroke}${tight ? '-tight' : ''}`;
+    let sprite = sprites.get(key);
     if (!sprite) {
       sprite = document.createElement('canvas');
       sprite.width = 64;
@@ -181,11 +189,11 @@
       const fill = g.createRadialGradient(32, 32, 0, 32, 32, 32);
       fill.addColorStop(0, stroke);
       fill.addColorStop(0.2, stroke);
-      fill.addColorStop(0.3, `${stroke}66`);
-      fill.addColorStop(1, `${stroke}00`);
+      fill.addColorStop(tight ? 0.24 : 0.3, `${stroke}${tight ? '38' : '66'}`);
+      fill.addColorStop(tight ? 0.5 : 1, `${stroke}00`);
       g.fillStyle = fill;
       g.fillRect(0, 0, 64, 64);
-      sprites.set(stroke, sprite);
+      sprites.set(key, sprite);
     }
     ctx.globalAlpha = alpha;
     ctx.drawImage(sprite, x - radius * 5, y - radius * 5, radius * 10, radius * 10);
@@ -281,7 +289,7 @@
   }
 
   function drawRoutes(phase, time, since) {
-    const thick = W < 700 ? 1.6 : 2.2;
+    const thick = W < 500 ? 1.6 : 2.2;
     const S = onScreenPoints;
     S.users.forEach((u, i) => {
       line(u, color.user, 1, 0.4);
@@ -318,7 +326,7 @@
         comet(S.cdn, (time * 0.3 + i / 3 + 0.17) % 1, color.back, thick * 1.2, -1, flow);
       }
     }
-    ring(S.thrCity, color.back, time, true);
+    ring(S.thrCity, color.home, time, true);
     ring(S.fraCity, level.stuck > 0.5 ? color.bad : color.direct, time + 0.6, true);
     ring(S.amsCity, color.direct, time, false);
     ring(S.helCity, color.direct, time, false);
@@ -331,7 +339,7 @@
   // Where each name sits relative to its point, so neighbours never overlap.
   const OFFSET = {
     thr: ['-30%', '55%'], fra: ['-50%', '55%'], ams: ['-108%', '-75%'],
-    cdn: ['-50%', '55%'], wall: ['-50%', '-185%']
+    cdn: ['-50%', '55%'], wall: ['-50%', '-140%']
   };
   // The planet holds still, so names are placed once per layout.
   function placeLabels() {

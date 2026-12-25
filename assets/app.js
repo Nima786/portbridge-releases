@@ -1,4 +1,4 @@
-/* Page behaviour: language, theme, protocol explorer, panel demo, charts. */
+/* Shared helpers, language and theme, panel demo, timeline chart, app mock-ups. */
 (() => {
   'use strict';
   const $ = (sel, from = document) => from.querySelector(sel);
@@ -46,7 +46,7 @@
   $('#theme-btn').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     root.setAttribute('data-theme', next);
-    $('meta[name="theme-color"]').content = next === 'light' ? '#ffffff' : '#05070f';
+    $('meta[name="theme-color"]').content = next === 'light' ? '#ffffff' : '#0b0b0c';
     save('pb-theme', next);
   });
   const nav = $('#nav-links');
@@ -59,30 +59,7 @@
   nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-  /* ---------- copy, downloads, card spotlight ---------- */
-  $$('.copy').forEach(btn => {
-    const label = btn.innerHTML;
-    let timer = 0;
-    btn.addEventListener('click', async () => {
-      const text = $(btn.dataset.copy).textContent.trim();
-      let ok = false;
-      try {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      } catch (e) {
-        const area = document.createElement('textarea');
-        area.value = text;
-        document.body.appendChild(area);
-        area.select();
-        ok = document.execCommand('copy');
-        area.remove();
-      }
-      btn.innerHTML = ok ? t('کپی شد ✓', 'Copied ✓') : t('ناموفق', 'Failed');
-      clearTimeout(timer);
-      timer = setTimeout(() => { btn.innerHTML = label; }, 1600);
-    });
-  });
-
+  /* ---------- direct download links ---------- */
   // Direct download links; the buttons fall back to the releases page.
   const downloads = 'https://github.com/Nima786/portbridge-releases/';
   fetch('https://api.github.com/repos/Nima786/portbridge-releases/releases?per_page=40')
@@ -103,28 +80,21 @@
     })
     .catch(() => { /* the links already point at the releases page */ });
 
-  document.addEventListener('pointermove', e => {
-    const card = e.target.closest && e.target.closest('.spot');
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
-
   const sleeper = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('offscreen', !e.isIntersecting)), { rootMargin: '100px' });
   $$('.section, .numbers').forEach(section => sleeper.observe(section));
 
-  /* ---------- protocol marquee ---------- */
-  const chips = (list, color) => list.map(name => `<span style="--c:var(--${color})"><i></i>${name}</span>`).join('');
-  const rowA = chips(['Fake TLS', 'XHTTP', 'gRPC', 'HTTP/2', 'MP4 Stream', 'Split-Stream'], 'blue') +
-    chips(['QUIC · HTTP/3', 'KCP + FEC', 'Port-Hop', 'WebRTC', 'Twin-Path'], 'cyan') +
-    chips(['FakeTCP', 'ICMP', 'SNI Spoof', 'IP Spoof'], 'amber') + chips(['GRE', 'SIT 6in4'], 'green');
-  const rowB = chips(['VLESS Reality', 'Hysteria2', 'TUIC v5', 'AnyTLS', 'Shadowsocks 2022', 'VMess', 'mKCP'], 'violet') +
-    chips(['WireGuard', 'AmneziaWG 2.0', 'DNSTT', 'Mieru', 'Outline', 'SSH'], 'green') +
-    chips(['ECH', 'uTLS', 'Cloudflare', 'Bunny', 'Fastly', 'Telegram WebProxy'], 'rose');
-  $('#marquee-a').innerHTML = rowA + rowA;
-  $('#marquee-b').innerHTML = rowB + rowB;
-
+  // Arrow keys move along a row of tabs, mirrored for right-to-left.
+  function tabKeys(list, choose) {
+    list.forEach((tab, index) => tab.addEventListener('keydown', e => {
+      const arrow = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!arrow) return;
+      e.preventDefault();
+      const flip = !isEn() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? -1 : 1;
+      const next = (index + arrow * flip + list.length) % list.length;
+      choose(next);
+      list[next].focus();
+    }));
+  }
   /* ---------- protocol explorer data ---------- */
   const KINDS = {
     tls: ['blue', t('TCP و TLS', 'TCP and TLS')], cdn: ['violet', 'CDN'], udp: ['cyan', 'UDP'],
@@ -204,112 +174,8 @@
     tg: { list: TG, note: t('پروکسی وب رسمی تلگرام برای اندروید ۱۲.۱۰+، دسکتاپ ۷.۱+ و iOS؛ لینک، QR و تعویض رمز. پلن Pro.', 'Telegram’s official web proxy for Android 12.10+, Desktop 7.1+ and iOS: link, QR, secret rotation. Pro.') }
   };
 
-  /* ---------- protocol explorer ---------- */
-  const grid = $('#proto-grid');
-  const filterBar = $('#filters');
-  const protoTabs = $$('#proto-tabs button');
-  let activeSet = 'tunnel';
-  let activeKind = 'all';
-
-  function renderGrid() {
-    const set = SETS[activeSet];
-    const list = set.list.filter(p => activeKind === 'all' || p.kind === activeKind);
-    grid.innerHTML = list.map((p, i) => {
-      const [color, label] = KINDS[p.kind];
-      return `<article class="card spot proto" style="--i:${i};--c:var(--${color})">` +
-        `<div class="proto-top"><span class="proto-kind"><i></i>${label}</span>` +
-        `${p.star ? `<span class="pill pill-ok">${t('پیشنهادی', 'Start here')}</span>` : ''}</div>` +
-        `<h3>${p.name}</h3><p>${t(p.fa, p.en)}</p></article>`;
-    }).join('');
-    $('#proto-note').innerHTML = set.note;
-  }
-  function renderFilters() {
-    const kinds = [...new Set(SETS[activeSet].list.map(p => p.kind))];
-    filterBar.innerHTML = kinds.length < 2 ? '' : ['all', ...kinds].map(k =>
-      `<button type="button" data-kind="${k}" aria-pressed="${k === activeKind}">${k === 'all' ? t('همه', 'All') : KINDS[k][1]}</button>`
-    ).join('');
-  }
-  filterBar.addEventListener('click', e => {
-    const button = e.target.closest('button');
-    if (!button) return;
-    activeKind = button.dataset.kind;
-    $$('button', filterBar).forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-    renderGrid();
-  });
-
-  // Arrow keys move along a row of tabs, mirrored for right-to-left.
-  function tabKeys(list, choose) {
-    list.forEach((tab, index) => tab.addEventListener('keydown', e => {
-      const arrow = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (!arrow) return;
-      e.preventDefault();
-      const flip = !isEn() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? -1 : 1;
-      const next = (index + arrow * flip + list.length) % list.length;
-      choose(next);
-      list[next].focus();
-    }));
-  }
-  function chooseSet(index) {
-    protoTabs.forEach((b, i) => {
-      b.setAttribute('aria-selected', String(i === index));
-      b.tabIndex = i === index ? 0 : -1;
-    });
-    activeSet = protoTabs[index].dataset.set;
-    activeKind = 'all';
-    renderFilters();
-    renderGrid();
-  }
-  protoTabs.forEach((b, i) => b.addEventListener('click', () => chooseSet(i)));
-  tabKeys(protoTabs, chooseSet);
-  chooseSet(0);
-
-  /* ---------- anti-filter visuals: strategy race and hidden name ---------- */
-  (function race() {
-    const box = $('#race');
-    const lanes = $$('div', box);
-    let timers = [];
-    const stop = () => { timers.forEach(clearTimeout); timers = []; };
-    function round() {
-      stop();
-      const winner = Math.floor(Math.random() * 3);
-      lanes.forEach(lane => {
-        lane.classList.remove('win');
-        const bar = $('i', lane);
-        bar.style.setProperty('--t', '0s');
-        bar.style.setProperty('--p', '0');
-      });
-      timers.push(setTimeout(() => lanes.forEach((lane, i) => {
-        const bar = $('i', lane);
-        bar.style.setProperty('--t', `${0.9 + i * 0.22}s`);
-        bar.style.setProperty('--p', String(i === winner ? 1 : 0.35 + Math.random() * 0.35));
-      }), 60));
-      timers.push(setTimeout(() => lanes[winner].classList.add('win'), 1700));
-      timers.push(setTimeout(round, 3600));
-    }
-    if (reduced) {
-      lanes.forEach((lane, i) => $('i', lane).style.setProperty('--p', i === 1 ? '1' : '.5'));
-      lanes[1].classList.add('win');
-      return;
-    }
-    whileVisible(box, round, stop);
-  })();
-
-  (function hiddenName() {
-    const el = $('#ech-text');
-    const name = 'cdn.yourdomain.com';
-    const glyphs = 'ABCDEF0123456789•·#%&';
-    let timer = 0;
-    let step = 0;
-    if (reduced) { el.textContent = '••••••••••••••••••'; el.classList.add('locked'); return; }
-    const tick = () => {
-      step = (step + 1) % 60;
-      // Readable, then scrambled letter by letter, then held encrypted.
-      const hidden = Math.max(0, Math.min(name.length, step - 14));
-      el.textContent = Array.from(name, (c, i) => (i < hidden ? glyphs[Math.floor(Math.random() * glyphs.length)] : c)).join('');
-      el.classList.toggle('locked', hidden === name.length);
-    };
-    whileVisible(el, () => { timer = setInterval(tick, 90); }, () => clearInterval(timer));
-  })();
+  // Shared with the protocol map, the filter lab and the Telegram demo.
+  window.PB = { $, $$, t, faDigits, num, isEn, reduced, whileVisible, tabKeys, KINDS, SETS };
 
   /* ---------- panel demo: each screen is drawn from a step number ---------- */
   const SCREENS = [];
@@ -338,7 +204,7 @@
       `<div><b class="sum-users"></b><span>${t('IP آنلاین', 'Users online')}</span></div>` +
       `<div><b>${num(3)}</b><span>${t('تانل فعال', 'Tunnels up')}</span></div></div>` +
       `<div class="servers-grid">${list.map(s => `<div class="node"><h4><i></i>${s.name}</h4>` +
-        `<div class="gauges">${gauge('CPU', 'cpu', 'var(--cyan)')}${gauge(t('رم', 'RAM'), 'ram', 'var(--violet)')}</div>` +
+        `<div class="gauges">${gauge('CPU', 'cpu', 'var(--accent)')}${gauge(t('رم', 'RAM'), 'ram', 'var(--blue)')}</div>` +
         `<svg class="spark" viewBox="0 0 150 30" preserveAspectRatio="none"></svg>` +
         `<div class="meta"><b class="n-speed" dir="ltr"></b><span class="pill"></span></div></div>`).join('')}</div>` +
       `<div class="scr-foot"><span class="summary"></span></div>`;
@@ -360,7 +226,7 @@
           g.style.setProperty('--v', value);
           $('b', g).innerHTML = t(`${faDigits(value)}٪`, `${value}%`);
         });
-        $('.spark', node).innerHTML = spark(busy ? 'var(--amber)' : 'var(--cyan)');
+        $('.spark', node).innerHTML = spark(busy ? 'var(--warn)' : 'var(--ok)');
         $('.n-speed', node).textContent = `${speed} Mbps`;
         if (busy) setPill($('.pill', node), 'wait', t('در حال آپدیت', 'Updating'));
         else if (step > i + 2) setPill($('.pill', node), 'ok', t('به‌روز ✓', 'Up to date ✓'));
@@ -416,7 +282,7 @@
         } else {
           res.classList.add('bad');
           fill.style.width = value === 'stall' ? '8%' : '0';
-          fill.style.background = 'var(--red)';
+          fill.style.background = 'var(--bad)';
           res.innerHTML = value === 'stall' ? t('دیتا نمی‌رسد', 'stalls') : t('بسته', 'blocked');
         }
       });
@@ -537,7 +403,7 @@
     } });
   })();
 
-  /* ---------- panel demo: tabs, auto-advance and tilt ---------- */
+  /* ---------- panel demo: tabs and auto-advance ---------- */
   (function showcase() {
     const win = $('#window');
     const tabs = $$('.side button');
@@ -596,19 +462,6 @@
     show(0);
     whileVisible(win, () => { running = true; progress(); schedule(); }, () => { running = false; clearTimeout(timer); progress(); });
 
-    // The window leans back until it is scrolled into the middle of the screen.
-    let ticking = false;
-    function tilt() {
-      ticking = false;
-      if (reduced || window.innerWidth < 960) { win.style.transform = ''; return; }
-      const top = win.parentElement.getBoundingClientRect().top;
-      const p = Math.max(0, Math.min(1, (window.innerHeight - top) / (window.innerHeight * 0.75)));
-      win.style.transform = `rotateX(${((1 - p) * 18).toFixed(2)}deg) scale(${(0.93 + 0.07 * p).toFixed(3)})`;
-    }
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(tilt); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    tilt();
   })();
 
   /* ---------- self-healing timeline ---------- */
@@ -618,8 +471,8 @@
     const NS = 'http://www.w3.org/2000/svg';
     // [end x, speed, colour] for each event on the 0-700 timeline.
     const parts = [
-      [150, 57, 'var(--green)'], [220, 0, 'var(--red)'], [300, 0, 'var(--amber)'], [430, 46, 'var(--violet)'],
-      [480, 0, 'var(--red)'], [600, 51, 'var(--violet)'], [700, 57, 'var(--green)']
+      [150, 57, 'var(--ok)'], [220, 0, 'var(--bad)'], [300, 0, 'var(--warn)'], [430, 46, 'var(--accent)'],
+      [480, 0, 'var(--bad)'], [600, 51, 'var(--accent)'], [700, 57, 'var(--ok)']
     ];
     const y = v => 200 - v * 3;
     let seed = 7;
@@ -635,9 +488,9 @@
     let start = 0;
     let previous = 57;
     parts.forEach(([end, speed, color]) => {
-      if (color === 'var(--red)') add('rect', { x: start, y: 0, width: end - start, height: 210, fill: color, opacity: 0.1 });
+      if (color === 'var(--bad)') add('rect', { x: start, y: 0, width: end - start, height: 210, fill: color, opacity: 0.1 });
       const points = [[start, y(previous)]];
-      for (let x = start + 6; x <= end; x += 6) points.push([x, y(speed ? speed + noise() : color === 'var(--amber)' && x % 18 < 7 ? 9 : 0)]);
+      for (let x = start + 6; x <= end; x += 6) points.push([x, y(speed ? speed + noise() : color === 'var(--warn)' && x % 18 < 7 ? 9 : 0)]);
       previous = speed;
       const d = points.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1].toFixed(1)}`).join(' ');
       add('path', { d: `${d} L${points[points.length - 1][0]} 210 L${start} 210 Z`, fill: color, opacity: 0.13 });
@@ -713,17 +566,33 @@
     }, () => clearInterval(meterTimer));
   })();
 
-  /* ---------- terminal: lines light up once, in order ---------- */
-  (function terminal() {
-    const body = $('#term-body');
-    const lines = $$('p', body).slice(1);
-    if (reduced) return;
-    lines.forEach(p => p.classList.add('later'));
-    let started = false;
-    whileVisible(body, () => {
-      if (started) return;
-      started = true;
-      lines.forEach((p, i) => setTimeout(() => p.classList.remove('later'), 500 + i * 520));
-    }, () => {});
+
+  /* ---------- feature search ---------- */
+  (function search() {
+    const input = $('#tool-search');
+    const rows = $$('.idx-row');
+    const place = () => { input.placeholder = isEn() ? 'Search features…' : 'جستجو در امکانات…'; };
+    place();
+    new MutationObserver(place).observe(root, { attributes: true, attributeFilter: ['lang'] });
+    // Arabic and Persian keyboards type different letters for the same sound.
+    const plain = s => s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+    input.addEventListener('input', () => {
+      const query = plain(input.value.trim());
+      let total = 0;
+      rows.forEach(row => {
+        const inTitle = plain($('h3', row).textContent).includes(query);
+        let shown = 0;
+        $$('li', row).forEach(li => {
+          const match = plain(li.textContent).includes(query);
+          const visible = !query || inTitle || match;
+          li.hidden = !visible;
+          li.classList.toggle('hit', Boolean(query) && match);
+          if (visible) shown += 1;
+        });
+        row.hidden = shown === 0;
+        total += shown;
+      });
+      $('#idx-empty').hidden = total > 0;
+    });
   })();
 })();
