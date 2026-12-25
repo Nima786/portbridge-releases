@@ -1,1017 +1,652 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="light">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PortBridge — پلتفرم جامع تانل معکوس و مستقیم، پنل مدیریت سرورها، آزمایشگاه Direct و پروکسی تلگرام</title>
-  <meta name="description" content="پلتفرم جامع تانل معکوس و مستقیم PortBridge همراه با پنل وب مدرن، آزمایشگاه Direct Config Lab با ارسال یک‌کلیکی به 3X-UI، پروکسی بومی تلگرام، Auto-Heal و مدیریت CDNهای Cloudflare / Bunny / Fastly.">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-  <link rel="stylesheet" href="./assets/site.css?v=8">
+  <meta name="theme-color" content="#05070f">
+  <title>PortBridge — تانل، VPN و پنل مدیریت سرورها</title>
+  <meta name="description" content="۲۵ مدل تانل، VPN مستقیم با اپ ویندوز و اندروید، آزمایشگاه کانفیگ و پروکسی تلگرام، همه از یک پنل وب.">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      var lang = q.get('lang'), theme = q.get('theme');
+      try {
+        lang = lang || localStorage.getItem('pb-lang') || localStorage.getItem('pb_site_lang');
+        theme = theme || localStorage.getItem('pb-theme');
+      } catch (e) {}
+      if (lang === 'en') { d.lang = 'en'; d.dir = 'ltr'; }
+      if (theme === 'light') d.setAttribute('data-theme', 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/styles.css?v=1">
+  <script src="assets/land.js?v=1" defer></script>
+  <script src="assets/globe.js?v=1" defer></script>
+  <script src="assets/app.js?v=1" defer></script>
 </head>
 <body>
 
-  <!-- ================================================================ NAVBAR -->
-  <header class="navbar">
-    <div class="shell nav-row">
-      <div class="nav-start">
-        <a href="#" class="brand">
-          <img src="./assets/icon.svg" alt="PortBridge">
-          <span class="ltr">PortBridge</span>
-        </a>
-        <nav class="nav-links" aria-label="Main navigation">
-          <a href="#platform" data-lang="fa">امکانات سامانه</a>
-          <a href="#architecture" data-lang="fa">ویژگی‌های فنی</a>
-          <a href="#pricing" data-lang="fa">پلن‌ها و لایسنس</a>
-          <a href="#faq" data-lang="fa">سوالات متداول</a>
-          <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener" data-lang="fa">مستندات</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.5 4.5 0 0 0 7 18.5Z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 21h4"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6 6.8h.01M8.5 6.8h.01"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6L13 3Z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 4 3 11.5l6 2 2 6 3-4 5 3.5L21 4ZM9 13.5 21 4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7.5 15l3.5-4 3 2.5L19 8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path d="M3 5.6 10.4 4.5v7H3zM11.8 4.3 21 3v8.5h-9.2zM3 12.8h7.4v7L3 18.7zM11.8 12.8H21V21l-9.2-1.3z"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path d="M7 10h10v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 17v-7ZM7 10a5 5 0 0 1 10 0M8.5 4.5 10 6.6M15.5 4.5 14 6.6M4 11v4.5M20 11v4.5M10 18.5V21M14 18.5V21"/></symbol>
+</svg>
 
-          <a href="#platform" data-lang="en">Platform</a>
-          <a href="#architecture" data-lang="en">Capabilities</a>
-          <a href="#pricing" data-lang="en">Pricing</a>
-          <a href="#faq" data-lang="en">FAQ</a>
-          <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener" data-lang="en">Docs</a>
-        </nav>
-      </div>
+<a class="skip" href="#main"><span class="fa">رفتن به محتوا</span><span class="en">Skip to content</span></a>
 
-      <div class="nav-end">
-        <button type="button" id="btn-lang" class="btn sm">EN</button>
-        <button type="button" id="btn-theme" class="btn icon-only" aria-label="Toggle color theme" title="Toggle Light / Dark">
-          <svg id="icon-sun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-        <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" class="btn icon-only nav-gh-btn" aria-label="GitHub Repository" title="GitHub Releases">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-        </a>
-        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary sm nav-tg-btn" aria-label="Telegram Bot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <span class="nav-tg-lbl" data-lang="fa">ربات تلگرام</span>
-          <span class="nav-tg-lbl" data-lang="en">Telegram Bot</span>
-        </a>
-        <button type="button" id="btn-mobile-menu" class="btn icon-only mobile-toggle" aria-expanded="false" aria-label="Menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        </button>
+<header class="nav-wrap">
+  <div class="nav">
+    <a class="brand" href="#top"><img src="assets/icon.svg" alt="" width="30" height="30"><span dir="ltr">PortBridge</span></a>
+    <nav class="links" id="nav-links">
+      <a href="#protocols"><span class="fa">پروتکل‌ها</span><span class="en">Protocols</span></a>
+      <a href="#antidpi"><span class="fa">ضد فیلتر</span><span class="en">Anti-filter</span></a>
+      <a href="#panel"><span class="fa">پنل</span><span class="en">Panel</span></a>
+      <a href="#apps"><span class="fa">اپ‌ها</span><span class="en">Apps</span></a>
+      <a href="#tools"><span class="fa">امکانات</span><span class="en">Features</span></a>
+      <a href="#plans"><span class="fa">پلن‌ها</span><span class="en">Plans</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button type="button" class="icon-btn" id="lang-btn" aria-label="Language"><span class="fa" lang="en">EN</span><span class="en" lang="fa">فا</span></button>
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="Light / dark">◐</button>
+      <a class="btn btn-grad btn-sm nav-install" href="#install"><span class="fa">نصب</span><span class="en">Install</span></a>
+      <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-controls="nav-links" aria-expanded="false" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ====================== HERO ====================== -->
+<section class="hero" id="top">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="gridlines" aria-hidden="true"></div>
+
+  <div class="wrap hero-copy">
+    <a class="badge" href="#apps">
+      <span class="ping"></span>
+      <span class="fa">جدید: اپ PortBridge VPN برای ویندوز و اندروید</span>
+      <span class="en">New: PortBridge VPN for Windows and Android</span>
+      <svg class="ic flip"><use href="#i-arrow"/></svg>
+    </a>
+    <h1>
+      <span class="fa"><span class="h-line">مسیر که فیلتر شد،</span><span class="h-line grad-text">تانل خودش راه تازه پیدا می‌کند</span></span>
+      <span class="en"><span class="h-line">When a route gets blocked,</span><span class="h-line grad-text">your tunnel finds another</span></span>
+    </h1>
+    <p class="lead">
+      <span class="fa">۲۵ مدل تانل بین سرور ایران و خارج، VPN مستقیم با اپ ویندوز و اندروید، آزمایشگاه کانفیگ و پروکسی تلگرام. همه از یک پنل وب.</span>
+      <span class="en">25 tunnel modes between your Iran and foreign servers, a direct VPN with Windows and Android apps, a config lab and a Telegram proxy. All from one web panel.</span>
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-grad btn-lg" href="#install"><svg class="ic"><use href="#i-bolt"/></svg><span class="fa">رایگان شروع کنید</span><span class="en">Start free</span></a>
+      <a class="btn btn-glass btn-lg" href="https://t.me/portbridge_bot" target="_blank" rel="noopener"><svg class="ic"><use href="#i-send"/></svg><span class="fa">ربات تلگرام</span><span class="en">Telegram bot</span></a>
+    </div>
+    <div class="cmd" dir="ltr">
+      <span class="prompt">$</span>
+      <code id="cmd-hero">bash &lt;(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)</code>
+      <button type="button" class="copy" data-copy="#cmd-hero"><span class="fa">کپی</span><span class="en">Copy</span></button>
+    </div>
+  </div>
+
+  <!-- Live globe: a route gets filtered and the tunnel moves -->
+  <div class="globe-stage" id="globe-stage" data-phase="0">
+    <div class="globe-view">
+    <canvas id="globe" aria-hidden="true"></canvas>
+    <canvas id="globe-fx" aria-hidden="true"></canvas>
+    <div class="cities" aria-hidden="true">
+      <span class="city home" data-city="thr"><span class="fa">تهران · سرور ایران</span><span class="en">Tehran · Iran server</span></span>
+      <span class="city" data-city="fra"><span class="fa">فرانکفورت</span><span class="en">Frankfurt</span></span>
+      <span class="city minor" data-city="ams"><span class="fa">آمستردام</span><span class="en">Amsterdam</span></span>
+      <span class="city cdn" data-city="cdn">CDN</span>
+      <span class="city wall" data-city="wall">✕ <span class="fa">فیلتر</span><span class="en">Filtered</span></span>
+    </div>
+    </div>
+
+    <div class="hud hud-status glass">
+      <p class="hud-head"><span class="hud-dot"></span><strong>Auto-Heal</strong><span class="pill pill-pro">Pro</span></p>
+      <p class="hud-text" id="hud-text"></p>
+      <div class="hud-steps">
+        <button type="button" data-step="0" aria-label="Normal"><span class="fa">عادی</span><span class="en">Normal</span></button>
+        <button type="button" data-step="1" aria-label="Filtered"><span class="fa">فیلتر</span><span class="en">Blocked</span></button>
+        <button type="button" data-step="2" aria-label="Testing"><span class="fa">تست</span><span class="en">Testing</span></button>
+        <button type="button" data-step="3" aria-label="Rerouted"><span class="fa">وصل</span><span class="en">Back</span></button>
+        <button type="button" id="hud-pause" class="pause" aria-label="Pause">❚❚</button>
       </div>
     </div>
 
-    <div id="mobile-drawer" class="mobile-drawer">
-      <a href="#platform" data-lang="fa">امکانات سامانه</a>
-      <a href="#architecture" data-lang="fa">ویژگی‌های فنی</a>
-      <a href="#pricing" data-lang="fa">پلن‌ها و لایسنس</a>
-      <a href="#faq" data-lang="fa">سوالات متداول</a>
-      <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener" data-lang="fa">مستندات</a>
-      <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" data-lang="fa">مخزن گیت‌هاب</a>
-      <a href="#platform" data-lang="en">Platform</a>
-      <a href="#architecture" data-lang="en">Capabilities</a>
-      <a href="#pricing" data-lang="en">Pricing</a>
-      <a href="#faq" data-lang="en">FAQ</a>
-      <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener" data-lang="en">Docs</a>
-      <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener" data-lang="en">GitHub Repository</a>
+    <div class="hud hud-route glass" aria-hidden="true">
+      <span class="hud-label"><span class="fa">مسیر فعال</span><span class="en">Active route</span></span>
+      <strong id="hud-route" dir="ltr">Fake TLS · Direct</strong>
+      <canvas id="spark" width="220" height="54"></canvas>
+      <span class="hud-speed"><b id="hud-speed" dir="ltr">52 Mbps</b></span>
     </div>
-  </header>
+  </div>
+</section>
 
-  <!-- ================================================================== HERO -->
-  <section class="hero-band" id="install">
-    <canvas id="tunnel-bg" class="tunnel-bg" aria-hidden="true"></canvas>
-    <div class="hero-glow"></div>
-    <div class="shell">
-      <div class="hero">
-        <div class="hero-badges">
-          <a href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener" class="badge emerald">
-            <span class="live-dot"></span>
-            <span data-lang="fa">آخرین نسخه پایدار: <strong class="ltr" data-live-version>v0.17.118</strong></span>
-            <span data-lang="en">Latest Release: <strong class="ltr" data-live-version>v0.17.118</strong></span>
-          </a>
-          <span class="badge">
-            <span data-lang="fa">نوشته‌شده با زبان <span class="ltr">Go</span> · بدون نیاز به داکر</span>
-            <span data-lang="en">Single Go Binary · Zero Docker Overhead</span>
-          </span>
+<!-- ====================== NUMBERS + MARQUEE ====================== -->
+<section class="numbers">
+  <ul class="wrap stats">
+    <li><b class="grad-text"><span class="fa">۲۵</span><span class="en">25</span></b><span><span class="fa">مدل تانل بین دو سرور</span><span class="en">tunnel modes between two servers</span></span></li>
+    <li><b class="grad-text"><span class="fa">۸</span><span class="en">8</span></b><span><span class="fa">مسیر VPN مستقیم برای کاربر</span><span class="en">direct VPN transports for users</span></span></li>
+    <li><b class="grad-text"><span class="fa">+۴۰</span><span class="en">40+</span></b><span><span class="fa">کانفیگ آماده در آزمایشگاه</span><span class="en">ready-made configs in the lab</span></span></li>
+    <li><b class="grad-text"><span class="fa">۲</span><span class="en">2</span></b><span><span class="fa">اپ بومی: ویندوز و اندروید</span><span class="en">native apps: Windows and Android</span></span></li>
+  </ul>
+  <div class="marquee" dir="ltr" aria-hidden="true"><div class="track" id="marquee-a"></div></div>
+  <div class="marquee reverse" dir="ltr" aria-hidden="true"><div class="track" id="marquee-b"></div></div>
+</section>
+
+<!-- ====================== PROTOCOLS ====================== -->
+<section class="section" id="protocols">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="fa">پروتکل‌ها</span><span class="en">Protocols</span></p>
+      <h2><span class="fa">هر راهی که برای رد شدن لازم است</span><span class="en">Every way through you might need</span></h2>
+      <p class="sub"><span class="fa">اگر یکی بسته شد، بعدی را انتخاب کنید. یا بگذارید ابزار بهترین مسیر خودش تست کند.</span><span class="en">If one gets blocked, switch to the next. Or let Find Best test them for you.</span></p>
+    </header>
+
+    <div class="seg" role="tablist" id="proto-tabs">
+      <button role="tab" data-set="tunnel" aria-selected="true"><span class="fa">تانل بین سرورها</span><span class="en">Server tunnels</span><em>25</em></button>
+      <button role="tab" data-set="vpn" aria-selected="false" tabindex="-1"><span class="fa">VPN مستقیم</span><span class="en">Direct VPN</span><em>8</em></button>
+      <button role="tab" data-set="lab" aria-selected="false" tabindex="-1"><span class="fa">آزمایشگاه کانفیگ</span><span class="en">Config lab</span><em>40+</em></button>
+      <button role="tab" data-set="tg" aria-selected="false" tabindex="-1"><span class="fa">تلگرام</span><span class="en">Telegram</span><em>3</em></button>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="proto-grid" id="proto-grid"></div>
+    <p class="proto-note" id="proto-note"></p>
+  </div>
+</section>
+
+<!-- ====================== ANTI-FILTER ====================== -->
+<section class="section" id="antidpi">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="fa">ضد فیلتر</span><span class="en">Anti-filter</span></p>
+      <h2><span class="fa">فیلتر چه می‌بیند؟ PortBridge چه می‌کند؟</span><span class="en">What the filter looks for, and what PortBridge does</span></h2>
+    </header>
+
+    <div class="dpi">
+      <article class="card spot span2">
+        <div class="viz viz-frag" dir="ltr" aria-hidden="true">
+          <div class="frag-wall"><span>DPI</span></div>
+          <div class="frag-pkt"><i>Client</i><i>Hello</i><i>SNI: exa</i><i>mple</i><i>.com</i></div>
         </div>
+        <h3><span class="fa">تکه‌تکه کردن درخواست اول</span><span class="en">Split the first request</span></h3>
+        <p><span class="fa">فیلتر نام سایت را در اولین بسته می‌خواند. PortBridge آن را درست از وسط نام سایت می‌شکند.</span><span class="en">Filters read the site name from the first packet. PortBridge splits it right through the name.</span></p>
+      </article>
 
-        <h1 data-lang="fa">زیرساخت یکپارچه تانل هوشمند، پنل مدیریت سرورها، آزمایشگاه کانفیگ و پروکسی تلگرام</h1>
-        <h1 data-lang="en">Unified Anti-Censorship Tunneling, Fleet Web Panel, Direct Config Lab &amp; Telegram WebProxy</h1>
+      <article class="card spot">
+        <div class="viz viz-race" dir="ltr" id="race" aria-hidden="true">
+          <div><span>Fragment</span><i></i></div>
+          <div><span>Mid-SNI</span><i></i></div>
+          <div><span>TLS split</span><i></i></div>
+          <div><span>Plain TLS</span><i></i></div>
+        </div>
+        <h3><span class="fa">مسابقه بین روش‌ها</span><span class="en">Race the tricks</span></h3>
+        <p><span class="fa">در VPN مستقیم چند شیوه تقریباً هم‌زمان امتحان می‌شود و اولین موفق ادامه می‌دهد.</span><span class="en">In the direct VPN, several tricks start almost together and the first one through wins.</span></p>
+      </article>
 
-        <p class="hero-lead" data-lang="fa">
-          سامانه <span class="ltr">PortBridge</span> جایگزین ابزارهای پراکنده و اسکریپت‌های پیچیده است. تمام سرورهای ایران و خارج، تانل‌های مستقیم و معکوس، سیستم <span class="ltr">Auto-Heal</span>، آزمایشگاه <span class="ltr">Direct Config Lab</span> با ارسال به <span class="ltr">3X-UI</span>، پروکسی وب تلگرام و مدیریت <span class="ltr">Cloudflare / Bunny / Fastly</span> را از یک پنل وب مدرن کنترل کنید.
+      <article class="card spot">
+        <div class="viz viz-probe" dir="ltr" aria-hidden="true">
+          <div class="who stranger"><svg class="ic"><use href="#i-search"/></svg><span>probe</span></div>
+          <div class="who friend"><svg class="ic"><use href="#i-lock"/></svg><span>you</span></div>
+          <div class="server"><svg class="ic"><use href="#i-server"/></svg></div>
+          <div class="answer web"><svg class="ic"><use href="#i-web"/></svg>speedtest.net</div>
+          <div class="answer tun"><svg class="ic"><use href="#i-route"/></svg>tunnel</div>
+        </div>
+        <h3><span class="fa">غریبه‌ها سایت واقعی می‌بینند</span><span class="en">Strangers get a real website</span></h3>
+        <p><span class="fa">در مدل‌های وب‌سایت (با REALITY روی TLS 1.3)، کسی که پورت را امتحان کند سایت واقعی را می‌بیند. فقط کلاینت شما تانل را می‌بیند.</span><span class="en">On website links, using REALITY over TLS 1.3, anyone probing the port meets the real site. Only your own client reaches the tunnel.</span></p>
+      </article>
+
+      <article class="card spot">
+        <div class="viz viz-decoy" dir="ltr" aria-hidden="true">
+          <span class="pkt fake">SNI: challenges.cloudflare.com</span>
+          <span class="pkt real">SNI: your-server</span>
+          <span class="gate">✓</span>
+        </div>
+        <h3><span class="fa">اول یک نام مجاز</span><span class="en">An allowed name goes first</span></h3>
+        <p><span class="fa">قبل از اتصال واقعی، یک درخواست ساختگی با نام سایت مجاز می‌فرستد.</span><span class="en">A decoy hello with an allowed site name is sent ahead of the real one.</span></p>
+      </article>
+
+      <article class="card spot">
+        <div class="viz viz-ech" dir="ltr" aria-hidden="true">
+          <span class="ech-label">SNI</span>
+          <code id="ech-text">cdn.yourdomain.com</code>
+          <span class="ech-lock"><svg class="ic"><use href="#i-lock"/></svg>ECH</span>
+        </div>
+        <h3><span class="fa">نام سایت هم رمز می‌شود</span><span class="en">Even the site name is hidden</span></h3>
+        <p><span class="fa">روی مسیرهای CDN، نام مقصد با ECH پنهان می‌شود.</span><span class="en">On CDN routes, the destination name is encrypted with ECH.</span></p>
+      </article>
+
+      <article class="card spot span2">
+        <div class="viz viz-split" dir="ltr" aria-hidden="true">
+          <div class="pipe"><span>TCP #1</span><i></i></div>
+          <div class="pipe"><span>TCP #2</span><i></i></div>
+          <div class="pipe"><span>TCP #3</span><i></i></div>
+          <em>14 KB</em>
+        </div>
+        <h3><span class="fa">قبل از رسیدن به سقف، اتصال عوض می‌شود</span><span class="en">Switch before the byte limit</span></h3>
+        <p><span class="fa">بعضی فیلترها بعد از چند ده کیلوبایت اتصال را فریز می‌کنند. مدل Split-Stream هر ۱۴ کیلوبایت سراغ اتصال بعدی می‌رود.</span><span class="en">Some filters freeze a connection after a few dozen kilobytes. The Split-Stream mode moves to a fresh one every 14 KB.</span></p>
+      </article>
+    </div>
+
+    <ul class="tags">
+      <li><span class="fa">اثر انگشت مرورگر Chrome</span><span class="en">Chrome browser fingerprint</span></li>
+      <li><span class="fa">جعل IP مبدأ</span><span class="en">Source IP spoofing</span></li>
+      <li><span class="fa">پرش بین پورت‌ها</span><span class="en">Port hopping</span></li>
+      <li><span class="fa">بسته‌های گمراه‌کننده قبل از UDP</span><span class="en">Junk packets ahead of UDP</span></li>
+      <li><span class="fa">تنظیم هوشمند سرعت ارسال UDP</span><span class="en">Adaptive UDP pacing</span></li>
+      <li><span class="fa">چرخش IP تمیز</span><span class="en">Clean-IP rotation</span></li>
+      <li><span class="fa">تقسیم دانلود بین چند اتصال</span><span class="en">Multi-pipe striping</span></li>
+      <li><span class="fa">جبران بسته‌های گم‌شده (FEC)</span><span class="en">Lost-packet repair (FEC)</span></li>
+      <li><span class="fa">بدون امضای ثابت در اولین بسته</span><span class="en">No fixed handshake signature</span></li>
+      <li><span class="fa">جلوگیری از تکرار بسته ضبط‌شده</span><span class="en">Replay protection</span></li>
+      <li><span class="fa">ظاهر وب روی تانل ساده</span><span class="en">Web header on plain links</span></li>
+      <li><span class="fa">اتصال بدون رفت‌وبرگشت اضافه (0-RTT)</span><span class="en">0-RTT connect</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ====================== PANEL SHOWCASE ====================== -->
+<section class="section" id="panel">
+  <span id="platform"></span><!-- old links to the site still land here -->
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="fa">پنل وب</span><span class="en">Web panel</span></p>
+      <h2><span class="fa">همه چیز از داخل مرورگر</span><span class="en">Run everything from your browser</span></h2>
+      <p class="sub"><span class="fa">روی هر بخش بزنید. نمایش‌ها نمونه‌اند و عددها به شبکه شما بستگی دارند.</span><span class="en">Click any section. These are illustrations; real numbers depend on your network.</span></p>
+    </header>
+
+    <div class="tilt" id="tilt">
+      <div class="window" id="window">
+        <div class="win-bar" dir="ltr">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="url"><svg class="ic"><use href="#i-lock"/></svg>panel.example.com/<b>s3cret-path</b></span>
+          <span class="win-live"><i></i>live</span>
+        </div>
+        <div class="win-body">
+          <div class="side" role="tablist" aria-orientation="vertical">
+            <button role="tab" id="t-servers" aria-controls="s-servers" aria-selected="true"><svg class="ic"><use href="#i-server"/></svg><span><span class="fa">سرورها</span><span class="en">Servers</span></span><i class="prog"></i></button>
+            <button role="tab" id="t-best" aria-controls="s-best" aria-selected="false" tabindex="-1"><svg class="ic"><use href="#i-gauge"/></svg><span><span class="fa">بهترین مسیر</span><span class="en">Find best</span></span><i class="prog"></i></button>
+            <button role="tab" id="t-lab" aria-controls="s-lab" aria-selected="false" tabindex="-1"><svg class="ic"><use href="#i-layers"/></svg><span><span class="fa">آزمایشگاه</span><span class="en">Config lab</span></span><i class="prog"></i></button>
+            <button role="tab" id="t-tg" aria-controls="s-tg" aria-selected="false" tabindex="-1"><svg class="ic"><use href="#i-send"/></svg><span><span class="fa">پروکسی تلگرام</span><span class="en">Telegram</span></span><i class="prog"></i></button>
+            <button role="tab" id="t-bridge" aria-controls="s-bridge" aria-selected="false" tabindex="-1"><svg class="ic"><use href="#i-web"/></svg><span><span class="fa">پل وب‌سایت</span><span class="en">Website bridge</span></span><i class="prog"></i></button>
+          </div>
+          <div class="screens">
+            <div class="screen" role="tabpanel" id="s-servers" aria-labelledby="t-servers"></div>
+            <div class="screen" role="tabpanel" id="s-best" aria-labelledby="t-best" hidden></div>
+            <div class="screen" role="tabpanel" id="s-lab" aria-labelledby="t-lab" hidden></div>
+            <div class="screen" role="tabpanel" id="s-tg" aria-labelledby="t-tg" hidden></div>
+            <div class="screen" role="tabpanel" id="s-bridge" aria-labelledby="t-bridge" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trio">
+      <article class="card spot">
+        <i class="tile-ic c-cyan"><svg class="ic"><use href="#i-download"/></svg></i>
+        <h3><span class="fa">نصب حتی بدون گیت‌هاب</span><span class="en">Installs even without GitHub</span></h3>
+        <p><span class="fa">پنل فایل نصب را خودش می‌فرستد، یا سرور آن را از سرور ایران دیگری می‌گیرد.</span><span class="en">The panel sends the files itself, or the server fetches them from another Iran server.</span></p>
+      </article>
+      <article class="card spot">
+        <i class="tile-ic c-violet"><svg class="ic"><use href="#i-route"/></svg></i>
+        <h3><span class="fa">سرور در دسترس نیست؟</span><span class="en">Can’t reach a server?</span></h3>
+        <p><span class="fa">از طریق یک سرور واسط وصل شوید، یا با یک دستور یک‌خطی سرور خودش به پنل وصل شود.</span><span class="en">Jump through another server, or paste a one-line command and let the server call the panel.</span></p>
+      </article>
+      <article class="card spot">
+        <i class="tile-ic c-green"><svg class="ic"><use href="#i-server"/></svg></i>
+        <h3><span class="fa">یک سرور، دو پنل</span><span class="en">One server, two panels</span></h3>
+        <p><span class="fa">با یک کد، همان سرور را در پنل دیگری هم مدیریت کنید.</span><span class="en">Share a server with a second panel using a single code.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== SELF-HEALING ====================== -->
+<section class="section" id="autoheal">
+  <div class="wrap heal">
+    <div class="heal-text">
+      <p class="eyebrow"><span class="fa">پایداری</span><span class="en">Resilience</span></p>
+      <h2><span class="fa">وقتی چیزی خراب می‌شود، خودش درستش می‌کند</span><span class="en">When something breaks, it fixes itself</span></h2>
+      <ul class="checks">
+        <li><b><span class="fa">دیتای واقعی را می‌سنجد</span><span class="en">Checks real data flow</span></b><span><span class="fa">«وصل است» کافی نیست؛ بسته آزمایشی رد می‌کند.</span><span class="en">“Connected” is not enough, so it pushes a test transfer through.</span></span></li>
+        <li><b>Auto-Heal <span class="pill pill-pro">Pro</span></b><span><span class="fa">مدل‌ها، جهت‌ها، IPv4 و IPv6 و CDN را تست می‌کند و عوض می‌شود.</span><span class="en">Tries other modes, directions, IPv4/IPv6 and CDN, then switches.</span></span></li>
+        <li><b><span class="fa">سرور خارج پشتیبان</span><span class="en">Backup foreign server</span> <span class="pill pill-pro">Pro</span></b><span><span class="fa">اگر سرور اصلی از کار بیفتد، تانل منتقل می‌شود و بعد خودش برمی‌گردد.</span><span class="en">If the main server dies, the tunnel moves over, then moves back by itself.</span></span></li>
+        <li><b><span class="fa">خبرتان می‌کند</span><span class="en">Tells you</span></b><span><span class="fa">تلگرام، دیسکورد، اسلک یا webhook خودتان.</span><span class="en">Telegram, Discord, Slack or your own webhook.</span></span></li>
+      </ul>
+    </div>
+    <div class="heal-chart card" dir="ltr">
+      <div class="chart-head"><span><span class="fa">سرعت تانل در طول زمان</span><span class="en">Tunnel speed over time</span></span><span class="chart-now" id="heal-now">57 Mbps</span></div>
+      <svg id="heal-svg" viewBox="0 0 700 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <ol class="events" id="heal-events">
+        <li><span class="fa">سالم</span><span class="en">Healthy</span></li>
+        <li class="bad"><span class="fa">فیلتر شد</span><span class="en">Blocked</span></li>
+        <li class="wait"><span class="fa">تست مسیرها</span><span class="en">Testing</span></li>
+        <li class="alt"><span class="fa">روی CDN</span><span class="en">On CDN</span></li>
+        <li class="bad"><span class="fa">سرور خاموش شد</span><span class="en">Server down</span></li>
+        <li class="alt"><span class="fa">سرور پشتیبان</span><span class="en">Backup server</span></li>
+        <li><span class="fa">برگشت به اصلی</span><span class="en">Back to main</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== APPS ====================== -->
+<section class="section" id="apps">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow">PortBridge VPN</p>
+      <h2><span class="fa">VPN روی کامپیوتر و گوشی</span><span class="en">The VPN on your PC and phone</span></h2>
+      <p class="sub"><span class="fa">اپ‌ها مستقیم به سرور خارج شما وصل می‌شوند، بدون سرور ایران و 3X-UI. لینک اشتراک پنل را یک بار اضافه کنید تا سرورها خودکار به‌روز شوند.</span><span class="en">The apps connect straight to your foreign server, with no Iran server or 3X-UI. Add your panel’s subscription link once and servers stay up to date.</span></p>
+    </header>
+
+    <div class="devices">
+      <div class="winapp" aria-hidden="true">
+        <div class="winapp-bar" dir="ltr"><img src="assets/icon.svg" alt="" width="16" height="16">PortBridge VPN<span>— ▢ ✕</span></div>
+        <div class="winapp-body">
+          <ul class="srv-list">
+            <li class="group"><span class="fa">آلمان</span><span class="en">Germany</span></li>
+            <li class="on"><b dir="ltr">TLS Stealth</b><small dir="ltr">42 ms</small></li>
+            <li><b dir="ltr">XHTTP · CDN</b><small dir="ltr">61 ms</small></li>
+            <li><b dir="ltr">MP4 Stream</b><small dir="ltr">55 ms</small></li>
+            <li class="group"><span class="fa">هلند</span><span class="en">Netherlands</span></li>
+            <li><b dir="ltr">WebRTC</b><small dir="ltr">68 ms</small></li>
+            <li><b dir="ltr">UDP Port-Hop</b><small dir="ltr">49 ms</small></li>
+          </ul>
+          <div class="winapp-main">
+            <span class="exit"><span class="fa">IP خروجی: آلمان</span><span class="en">Exit IP: Germany</span></span>
+            <div class="orb"><svg class="ic"><use href="#i-power"/></svg></div>
+            <strong><span class="fa">وصل · VPN کل سیستم</span><span class="en">Connected · Full-system VPN</span></strong>
+            <div class="pipes" dir="ltr"><span>Auto</span><span>4×</span><span>8×</span><span class="on">16×</span><span>24×</span></div>
+            <div class="rates" dir="ltr"><span>↓ <b id="win-down">64</b> Mbps</span><span>↑ <b id="win-up">18</b> Mbps</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone" id="phone" data-state="off">
+        <div class="ph-bar"><img src="assets/icon.svg" alt="" width="20" height="20"><strong dir="ltr">PortBridge VPN</strong></div>
+        <button type="button" class="connect" id="connect-btn" aria-label="Connect"><svg class="ic"><use href="#i-power"/></svg></button>
+        <p class="ph-status" id="ph-status"></p>
+        <div class="ph-stats">
+          <div><span><span class="fa">دانلود</span><span class="en">Download</span></span><b dir="ltr"><span id="ph-down">0</span> <small>Mbps</small></b></div>
+          <div><span><span class="fa">آپلود</span><span class="en">Upload</span></span><b dir="ltr"><span id="ph-up">0</span> <small>Mbps</small></b></div>
+        </div>
+        <div class="ph-chain" dir="ltr" aria-hidden="true"><span class="hop"><svg class="ic"><use href="#i-android"/></svg></span><i></i><span class="hop">NL</span><i></i><span class="hop">DE</span></div>
+        <ul class="ph-options">
+          <li><span><span class="fa">سایت‌های ایرانی مستقیم</span><span class="en">Iranian sites direct</span></span><i class="switch"></i></li>
+          <li><span><span class="fa">مسدود کردن تبلیغ</span><span class="en">Block ads</span></span><i class="switch"></i></li>
+          <li><span><span class="fa">قطع اضطراری</span><span class="en">Kill switch</span></span><i class="switch"></i></li>
+        </ul>
+      </div>
+    </div>
+
+    <ul class="app-features">
+      <li><svg class="ic"><use href="#i-bolt"/></svg><span><span class="fa">۱ تا ۲۴ مسیر موازی</span><span class="en">1 to 24 parallel pipes</span></span></li>
+      <li><svg class="ic"><use href="#i-gauge"/></svg><span><span class="fa">اتصال هوشمند به بهترین سرور</span><span class="en">Smart Connect picks a server</span></span></li>
+      <li><svg class="ic"><use href="#i-route"/></svg><span><span class="fa">زنجیره دو سرور</span><span class="en">Two-server chain</span></span></li>
+      <li><svg class="ic"><use href="#i-layers"/></svg><span><span class="fa">اپ و دامنه دلخواه خارج از VPN</span><span class="en">Choose apps and domains to skip</span></span></li>
+      <li><svg class="ic"><use href="#i-globe"/></svg><span><span class="fa">سایت‌های ایرانی مستقیم</span><span class="en">Iranian sites go direct</span></span></li>
+      <li><svg class="ic"><use href="#i-lock"/></svg><span><span class="fa">Kill Switch</span><span class="en">Kill switch</span></span></li>
+      <li><svg class="ic"><use href="#i-power"/></svg><span><span class="fa">اتصال دوباره خودکار</span><span class="en">Auto-reconnect</span></span></li>
+      <li><svg class="ic"><use href="#i-shield"/></svg><span><span class="fa">مسدود کردن تبلیغ و بدافزار</span><span class="en">Ad and malware blocking</span></span></li>
+      <li><svg class="ic"><use href="#i-search"/></svg><span><span class="fa">جلوگیری و تست نشت DNS</span><span class="en">DNS leak protection and test</span></span></li>
+      <li><svg class="ic"><use href="#i-globe"/></svg><span><span class="fa">انتخاب خودکار DNS تمیز</span><span class="en">Automatic clean DNS</span></span></li>
+      <li><svg class="ic"><use href="#i-bolt"/></svg><span><span class="fa">دور زدن SNI و اسکنر SNI (ویندوز)</span><span class="en">SNI bypass and scanner (Windows)</span></span></li>
+      <li><svg class="ic"><use href="#i-android"/></svg><span><span class="fa">اسکن QR و دکمه سریع (اندروید)</span><span class="en">QR scan and quick tile (Android)</span></span></li>
+      <li><svg class="ic"><use href="#i-server"/></svg><span><span class="fa">پروکسی محلی SOCKS5 و HTTP</span><span class="en">Local SOCKS5 and HTTP proxy</span></span></li>
+      <li><svg class="ic"><use href="#i-download"/></svg><span><span class="fa">آپدیت از داخل اپ</span><span class="en">In-app updates</span></span></li>
+      <li><svg class="ic"><use href="#i-web"/></svg><span><span class="fa">فارسی و انگلیسی، روشن و تیره</span><span class="en">Persian and English, light and dark</span></span></li>
+      <li><svg class="ic"><use href="#i-chart"/></svg><span><span class="fa">نمایش IP خروجی و گزارش‌ها</span><span class="en">Exit IP and logs</span></span></li>
+    </ul>
+
+    <div class="cta-row center">
+      <a class="btn btn-grad btn-lg" data-asset="portbridge-vpn-windows-amd64.exe" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener"><svg class="ic fill"><use href="#i-windows"/></svg><span class="fa">دانلود برای ویندوز</span><span class="en">Download for Windows</span></a>
+      <a class="btn btn-glass btn-lg" data-asset="portbridge-vpn-android.apk" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener"><svg class="ic"><use href="#i-android"/></svg><span class="fa">دانلود برای اندروید</span><span class="en">Download for Android</span></a>
+    </div>
+    <p class="fine center"><span class="fa">اندروید ۷ به بالا. حالت VPN کل سیستم در ویندوز دسترسی ادمین می‌خواهد.</span><span class="en">Android 7 or newer. Full-system VPN on Windows needs administrator rights.</span></p>
+  </div>
+</section>
+
+<!-- ====================== EVERYTHING ELSE ====================== -->
+<section class="section" id="tools">
+  <span id="architecture"></span>
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="fa">امکانات</span><span class="en">Features</span></p>
+      <h2><span class="fa">و خیلی چیزهای دیگر</span><span class="en">And a lot more</span></h2>
+      <p class="sub"><span class="fa">ابزارهایی که معمولاً از ده جا جمع می‌کنید.</span><span class="en">Things you would normally collect from ten places.</span></p>
+    </header>
+
+    <div class="toolbox">
+      <article class="card spot">
+        <header><i class="tile-ic c-blue"><svg class="ic"><use href="#i-server"/></svg></i><h3><span class="fa">مدیریت سرورها</span><span class="en">Servers</span></h3></header>
+        <ul>
+          <li><span class="fa">افزودن با رمز یا کلید SSH (حتی ‎.ppk)</span><span class="en">Add by SSH password or key (.ppk too)</span></li>
+          <li><span class="fa">دستور یک‌خطی برای سرور بدون SSH</span><span class="en">One-line join command</span></li>
+          <li><span class="fa">CPU، رم، سرعت و کاربران آنلاین زنده</span><span class="en">Live CPU, RAM, speed and users</span></li>
+          <li><span class="fa">آپدیت همه سرورها با یک کلیک</span><span class="en">One-click update of every server</span></li>
+          <li><span class="fa">تعمیر سرور آفلاین از داخل پنل</span><span class="en">Repair an offline server in place</span></li>
+          <li><span class="fa">حذف کامل از راه دور</span><span class="en">Full remote uninstall</span></li>
+          <li><span class="fa">منوی ترمینال و CLI کنار پنل</span><span class="en">Terminal menu and CLI too</span></li>
+        </ul>
+      </article>
+
+      <article class="card spot">
+        <header><i class="tile-ic c-violet"><svg class="ic"><use href="#i-route"/></svg></i><h3><span class="fa">تانل و ترافیک</span><span class="en">Tunnels and traffic</span></h3></header>
+        <ul>
+          <li><span class="fa">مستقیم و معکوس، IPv4 و IPv6</span><span class="en">Direct and reverse, IPv4 and IPv6</span></li>
+          <li><span class="fa">چند پورت روی یک تانل، TCP و UDP</span><span class="en">Many ports per tunnel, TCP and UDP</span></li>
+          <li><span class="fa">IP واقعی کاربر (PROXY protocol)</span><span class="en">Real user IPs (PROXY protocol)</span></li>
+          <li><span class="fa">چند تانل روی یک پورت بر اساس نام سایت</span><span class="en">Share one port by site name</span></li>
+          <li><span class="fa">پیش‌تنظیم برای ۳۰ تا بیش از ۵۰۰ کاربر</span><span class="en">Presets for 30 to 500+ users</span></li>
+          <li><span class="fa">دور زدن محدودیت سرعت هر اتصال</span><span class="en">Beat per-connection speed caps</span></li>
+          <li><span class="fa">تعویض مدل تانل بدون ساختن دوباره</span><span class="en">Change mode without rebuilding</span></li>
+        </ul>
+      </article>
+
+      <article class="card spot">
+        <header><i class="tile-ic c-green"><svg class="ic"><use href="#i-shield"/></svg></i><h3><span class="fa">امنیت و کنترل</span><span class="en">Security and control</span></h3></header>
+        <ul>
+          <li><span class="fa">فایروال و قفل پورت تانل</span><span class="en">Firewall and tunnel port lock</span></li>
+          <li><span class="fa">سپر ضد سوءاستفاده و تورنت</span><span class="en">Outbound abuse and torrent shield</span></li>
+          <li><span class="fa">محدودیت هر IP و مشاهده زنده کاربران</span><span class="en">Per-IP limits and live client list</span> <span class="pill pill-pro">Pro</span></li>
+          <li><span class="fa">سهمیه حجم ماهانه با توقف خودکار</span><span class="en">Monthly quotas with auto-pause</span> <span class="pill pill-pro">Pro</span></li>
+          <li><span class="fa">رمز SSH هیچ‌وقت ذخیره نمی‌شود</span><span class="en">SSH passwords are never saved</span></li>
+          <li><span class="fa">کلیدهای API رمزنگاری‌شده</span><span class="en">API keys stored encrypted</span></li>
+          <li><span class="fa">دامنه، SSL رایگان و مسیر مخفی ورود</span><span class="en">Domain, free SSL, secret login path</span></li>
+        </ul>
+      </article>
+
+      <article class="card spot">
+        <header><i class="tile-ic c-amber"><svg class="ic"><use href="#i-gauge"/></svg></i><h3><span class="fa">سرعت و عیب‌یابی</span><span class="en">Speed and diagnosis</span></h3></header>
+        <ul>
+          <li><span class="fa">بهترین مسیر، برای عمومی یا گیم</span><span class="en">Find Best, for general use or gaming</span></li>
+          <li><span class="fa">Deep Scan: کدام پورت و نام و شرکت باز است</span><span class="en">Deep Scan: open ports, names, providers</span></li>
+          <li><span class="fa">تست سرعت و پینگ داخل تانل</span><span class="en">In-tunnel speed and ping test</span></li>
+          <li><span class="fa">عیب‌یابی و لاگ هر دو سرور</span><span class="en">Diagnostics and logs from both ends</span></li>
+          <li><span class="fa">تیونینگ شبکه (BBR) با یک کلیک</span><span class="en">One-click network tuning (BBR)</span></li>
+          <li><span class="fa">تشخیص مسیری که وصل می‌شود ولی دیتا نمی‌دهد</span><span class="en">Spots routes that connect but stall</span></li>
+        </ul>
+      </article>
+
+      <article class="card spot">
+        <header><i class="tile-ic c-cyan"><svg class="ic"><use href="#i-cloud"/></svg></i><h3><span class="fa">CDN و اسکنرها</span><span class="en">CDN and scanners</span></h3></header>
+        <ul>
+          <li><span class="fa">مدیریت Cloudflare DNS</span><span class="en">Cloudflare DNS manager</span> <span class="pill pill-pro">Pro</span></li>
+          <li><span class="fa">Pull Zone بانی و سرویس فستلی</span><span class="en">Bunny pull zones, Fastly services</span> <span class="pill pill-pro">Pro</span></li>
+          <li><span class="fa">پیدا کردن و چرخش IP تمیز</span><span class="en">Clean-IP scan and rotation</span> <span class="pill pill-pro">Pro</span></li>
+          <li><span class="fa">اسکنر جدا برای اینترنت خانه و موبایل</span><span class="en">Standalone scanner for your own line</span></li>
+          <li><span class="fa">پیدا کردن VPS از ۳۴ شرکت ارزان</span><span class="en">VPS finder across 34 budget providers</span></li>
+          <li><span class="fa">SNI هم‌دیتاسنتر برای Reality</span><span class="en">Same-datacentre SNIs for Reality</span></li>
+        </ul>
+        <p class="mini-links">
+          <a data-asset="portbridge-scan-windows-amd64.exe" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener">Windows</a>
+          <a data-asset="portbridge-scan-darwin-arm64" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener">Mac M1+</a>
+          <a data-asset="portbridge-scan-darwin-amd64" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener">Mac Intel</a>
+          <a data-asset="portbridge-scan-linux-amd64" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener">Linux</a>
+          <a data-asset="portbridge-scan-linux-arm64" href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener">Termux</a>
         </p>
-        <p class="hero-lead" data-lang="en">
-          Stop juggling fragile scripts across servers. Provision Relay &amp; Foreign fleets, probe the fastest transport with Find Best Tunnel Mode, run isolated Direct Config Lab tests with 1-click 3X-UI deployment, launch native <code>tg://webproxy</code>, and manage Cloudflare / Bunny / Fastly from one streamlined Web Panel.
-        </p>
+      </article>
 
-        <div class="hero-actions">
-          <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary lg">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-            <span data-lang="fa">شروع سریع و دریافت لایسنس در <span class="ltr">@portbridge_bot</span></span>
-            <span data-lang="en">Get Started via @portbridge_bot</span>
-          </a>
-          <a href="#platform" class="btn lg">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-            <span data-lang="fa">مشاهده امکانات و پیش‌نمایش</span>
-            <span data-lang="en">Explore Platform</span>
-          </a>
-          <a href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener" class="btn lg">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            <span data-lang="fa">دانلود نسخه‌ها</span>
-            <span data-lang="en">Download Releases</span>
-          </a>
+      <article class="card spot">
+        <header><i class="tile-ic c-rose"><svg class="ic"><use href="#i-bell"/></svg></i><h3><span class="fa">هشدار، بکاپ و انتقال</span><span class="en">Alerts, backup and moving</span></h3></header>
+        <ul>
+          <li><span class="fa">هشدار تلگرام، دیسکورد، اسلک و webhook</span><span class="en">Telegram, Discord, Slack, webhook alerts</span></li>
+          <li><span class="fa">اگر از ایران بسته باشد، از سرور خارج می‌فرستد</span><span class="en">Sends via a foreign server if blocked in Iran</span></li>
+          <li><span class="fa">بکاپ کامل با رمزنگاری دلخواه</span><span class="en">Full backup, optionally encrypted</span></li>
+          <li><span class="fa">ارسال بکاپ به تلگرام</span><span class="en">Off-site backups to Telegram</span></li>
+          <li><span class="fa">انتقال کل پنل به سرور جدید</span><span class="en">Move the whole panel to a new server</span></li>
+          <li><span class="fa">انتقال لایسنس از داخل ربات</span><span class="en">Move your licence in the bot</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== INSTALL ====================== -->
+<section class="section" id="install">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="fa">شروع</span><span class="en">Get started</span></p>
+      <h2><span class="fa">یک دستور، سه قدم</span><span class="en">One command, three steps</span></h2>
+    </header>
+    <div class="install">
+      <div class="terminal" dir="ltr">
+        <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>root@server</span><button type="button" class="copy" data-copy="#cmd-install"><span class="fa">کپی دستور</span><span class="en">Copy command</span></button></div>
+        <div class="term-body" id="term-body">
+          <p><b>$</b> <span id="cmd-install">bash &lt;(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)</span></p>
+          <p class="dim">  Linux, amd64, systemd present</p>
+          <p class="ok">✓ Downloaded a prebuilt copy, checksum verified</p>
+          <p class="ok">✓ Engine, scripts and service files look sound</p>
+          <p class="dim">  Opening the menu…</p>
+          <p><b>$</b> portbridge-menu</p>
+          <p class="hi">  → Web panel → Set up the web panel</p>
+          <p class="ok">✓ Panel ready: https://your-server:2083/<span class="cursor"></span></p>
         </div>
+      </div>
+      <ol class="steps">
+        <li class="card spot"><b>1</b><div><h3><span class="fa">نصب کنید</span><span class="en">Install</span></h3><p><span class="fa">دستور را با دسترسی root روی سرور لینوکس اجرا کنید (amd64 یا arm64).</span><span class="en">Run the command as root on a Linux server (amd64 or arm64).</span></p></div></li>
+        <li class="card spot"><b>2</b><div><h3><span class="fa">پنل را روشن کنید</span><span class="en">Turn on the panel</span></h3><p><span class="fa">در منو، پنل وب را راه بیندازید و نام کاربری و رمز بسازید.</span><span class="en">In the menu, set up the web panel and choose a login.</span></p></div></li>
+        <li class="card spot"><b>3</b><div><h3><span class="fa">تانل بسازید</span><span class="en">Make a tunnel</span></h3><p><span class="fa">دو سرور را اضافه کنید و کارت یکی را روی دیگری بکشید.</span><span class="en">Add two servers and drag one card onto the other.</span></p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
 
-        <!-- shadcn Tabbed Quick Install & Scanner Card -->
-        <div class="install-shell">
-          <div class="install-tabs">
-            <div class="seg-list" role="tablist">
-              <button type="button" class="seg-trigger active" role="tab" aria-selected="true" data-install-tab="server">
-                <span data-lang="fa">نصب و آپدیت سرور لینوکس</span>
-                <span data-lang="en">Linux Server Install</span>
-              </button>
-              <button type="button" class="seg-trigger" role="tab" aria-selected="false" data-install-tab="scanner">
-                <span data-lang="fa">دانلود اسکنر محلی IP تمیز</span>
-                <span data-lang="en">Local ISP Scanner</span>
-              </button>
-            </div>
-            <div class="term-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          </div>
+<!-- ====================== PLANS ====================== -->
+<section class="section" id="plans">
+  <span id="pricing"></span>
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="fa">پلن‌ها</span><span class="en">Plans</span></p>
+      <h2><span class="fa">رایگان شروع کنید</span><span class="en">Start free</span></h2>
+      <p class="sub"><span class="fa">لایسنس روی خود پنل و بدون نیاز به اینترنت بررسی می‌شود. خرید و تمدید از ربات تلگرام.</span><span class="en">Licences are checked offline on your own panel. Buy and renew in the Telegram bot.</span></p>
+    </header>
+    <div class="plans">
+      <article class="card spot plan">
+        <h3><span class="fa">رایگان</span><span class="en">Free</span></h3>
+        <p class="plan-size"><span class="fa">۲ سرور · ۲ تانل</span><span class="en">2 servers · 2 tunnels</span></p>
+        <p><span class="fa">بدون محدودیت زمانی. همه مدل‌های تانل، VPN مستقیم و پل وب‌سایت.</span><span class="en">No time limit. All tunnel modes, direct VPN and Website Bridge.</span></p>
+        <a class="btn btn-glass" href="#install"><span class="fa">نصب رایگان</span><span class="en">Install free</span></a>
+      </article>
+      <article class="card spot plan featured">
+        <h3>Pro <span class="pill pill-grad"><span class="fa">پیشنهادی</span><span class="en">Popular</span></span></h3>
+        <p class="plan-size"><span class="fa">۲۰ سرور · تانل نامحدود</span><span class="en">20 servers · unlimited tunnels</span></p>
+        <p><span class="fa">آزمایشگاه کانفیگ، پروکسی تلگرام، Auto-Heal، مدیریت CDN و سهمیه.</span><span class="en">Config lab, Telegram proxy, Auto-Heal, CDN managers and quotas.</span></p>
+        <a class="btn btn-grad" href="https://t.me/portbridge_bot" target="_blank" rel="noopener"><span class="fa">دریافت Pro</span><span class="en">Get Pro</span></a>
+      </article>
+      <article class="card spot plan">
+        <h3><span class="fa">نمایندگی / دائمی</span><span class="en">Agency / Lifetime</span></h3>
+        <p class="plan-size"><span class="fa">سرور و تانل نامحدود</span><span class="en">Unlimited servers and tunnels</span></p>
+        <p><span class="fa">همه امکانات Pro. ماهانه، سالانه یا یک بار برای همیشه.</span><span class="en">Everything in Pro, monthly, yearly or once for good.</span></p>
+        <a class="btn btn-glass" href="https://t.me/portbridge_bot" target="_blank" rel="noopener"><span class="fa">سفارش در ربات</span><span class="en">Order in the bot</span></a>
+      </article>
+    </div>
+    <div class="table-wrap card">
+      <table>
+        <thead><tr>
+          <th scope="col"><span class="fa">امکانات</span><span class="en">Feature</span></th>
+          <th scope="col"><span class="fa">رایگان</span><span class="en">Free</span></th>
+          <th scope="col">Pro</th>
+          <th scope="col"><span class="fa">نمایندگی</span><span class="en">Agency</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="fa">تعداد سرور</span><span class="en">Servers</span></th><td><span class="fa">۲</span><span class="en">2</span></td><td><span class="fa">۲۰</span><span class="en">20</span></td><td>∞</td></tr>
+          <tr><th scope="row"><span class="fa">تعداد تانل</span><span class="en">Tunnels</span></th><td><span class="fa">۲</span><span class="en">2</span></td><td>∞</td><td>∞</td></tr>
+          <tr><th scope="row"><span class="fa">همه مدل‌های تانل، بهترین مسیر، Deep Scan</span><span class="en">All tunnel modes, Find Best, Deep Scan</span></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">VPN مستقیم و اپ‌ها</span><span class="en">Direct VPN and apps</span></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">پل وب‌سایت، پیدا کردن VPS و SNI</span><span class="en">Website Bridge, VPS and SNI finders</span></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">فایروال، تیونینگ، هشدار، بکاپ و انتقال</span><span class="en">Firewall, tuning, alerts, backup, migration</span></th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">آزمایشگاه کانفیگ و ارسال به 3X-UI</span><span class="en">Config lab and 3X-UI push</span></th><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">پروکسی وب تلگرام</span><span class="en">Telegram web proxy</span></th><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">Auto-Heal و سرور پشتیبان</span><span class="en">Auto-Heal and backup server</span></th><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">مدیریت CDN و چرخش IP تمیز</span><span class="en">CDN managers and clean-IP rotation</span></th><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><th scope="row"><span class="fa">سهمیه و محدودیت هر IP</span><span class="en">Quotas and per-IP limits</span></th><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
-          <div class="install-body" data-install-pane="server">
-            <div class="cmd-row">
-              <code><span class="cmd-prompt">$</span>bash &lt;(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)</code>
-              <button type="button" id="btn-copy-install" class="btn-copy-code">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span id="copy-install-lbl">کپی دستور</span>
-              </button>
-            </div>
-            <div class="install-footnote">
-              <span data-lang="fa">سازگار با <span class="ltr">Ubuntu / Debian / CentOS</span> · معماری <span class="ltr">amd64</span> و <span class="ltr">arm64</span> · اجرا با دسترسی <span class="ltr">root</span></span>
-              <span data-lang="en">Ubuntu / Debian / CentOS · Linux amd64 &amp; arm64 · Re-run anytime to update</span>
-              <span class="ltr" style="color:#34d399">systemd · Zero Dependencies</span>
-            </div>
-          </div>
+<!-- ====================== FAQ ====================== -->
+<section class="section" id="faq">
+  <div class="wrap narrow">
+    <header class="section-head">
+      <h2><span class="fa">سؤالات پرتکرار</span><span class="en">Common questions</span></h2>
+    </header>
+    <div class="faq">
+      <details class="card"><summary><span class="fa">از بین این همه مدل، کدام را انتخاب کنم؟</span><span class="en">With so many modes, which one do I pick?</span></summary><p><span class="fa">لازم نیست حدس بزنید. ابزار Find Best Tunnel Mode آن‌ها را بین دو سرور شما با دیتای واقعی تست می‌کند. اگر نخواستید تست کنید، «شبیه وب‌سایت» شروع خوبی است.</span><span class="en">You don’t need to guess. Find Best Tunnel Mode tests them between your two servers with real data. If you’d rather not, the website disguise is a good start.</span></p></details>
+      <details class="card"><summary><span class="fa">آیا همیشه از فیلتر رد می‌شود؟</span><span class="en">Will it always get through the filter?</span></summary><p><span class="fa">هیچ ابزاری چنین قولی نمی‌تواند بدهد. اگر یک روش بسته شود، مدل دیگر، مسیر پشتیبان یا CDN کمک می‌کند. اگر خود آدرس سرور بسته شود، به CDN یا آدرس جدید نیاز دارید.</span><span class="en">No tool can promise that. If one method is blocked, another mode, a backup route or a CDN can help. If the server’s address itself is blocked, you need a CDN or a new address.</span></p></details>
+      <details class="card"><summary><span class="fa">سرور ایران من به گیت‌هاب دسترسی ندارد. نصب می‌شود؟</span><span class="en">My Iran server can’t reach GitHub. Can I still install?</span></summary><p><span class="fa">بله. پنل را روی سرور خارج نصب کنید و سرور ایران را از داخل پنل اضافه کنید. پنل فایل‌ها را خودش می‌فرستد.</span><span class="en">Yes. Install the panel on the foreign server and add the Iran server from inside it. The panel sends the files.</span></p></details>
+      <details class="card"><summary><span class="fa">آزمایشگاه کانفیگ به 3X-UI من دست می‌زند؟</span><span class="en">Does the config lab touch my 3X-UI?</span></summary><p><span class="fa">نه. جدا اجرا می‌شود. فقط وقتی خودتان کانفیگ برنده را بفرستید، همان یکی اضافه می‌شود.</span><span class="en">No. It runs separately. Only when you push a winning config is that one added.</span></p></details>
+      <details class="card"><summary><span class="fa">اگر اینترنت بین‌الملل قطع شود، لایسنس مشکل‌ساز می‌شود؟</span><span class="en">What happens to my licence if international internet drops?</span></summary><p><span class="fa">نه. لایسنس بدون اینترنت روی خود پنل بررسی می‌شود و تانل‌های فعال به آن وابسته نیستند.</span><span class="en">Nothing. It is checked offline on your panel, and running tunnels never depend on it.</span></p></details>
+      <details class="card"><summary><span class="fa">اگر سرور پنل را عوض کنم چه می‌شود؟</span><span class="en">What if I move the panel to a new server?</span></summary><p><span class="fa">پنل را با یک دکمه منتقل می‌کنید و لایسنس را از داخل ربات به سرور جدید می‌برید.</span><span class="en">Move the panel with one button, then transfer the licence to the new server in the bot.</span></p></details>
+    </div>
+  </div>
+</section>
 
-          <div class="install-body" data-install-pane="scanner" hidden>
-            <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px" data-lang="fa">
-              برنامه مستقل اسکن <span class="ltr">IP</span> تمیز (<span class="ltr">Cloudflare / Bunny / Fastly</span>) با تست واقعی <span class="ltr">TLS</span>، دانلود و آپلود مستقیماً روی اینترنت ایران:
-            </div>
-            <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px" data-lang="en">
-              Standalone cross-platform ISP Clean-IP Scanner (real TLS handshake + download/upload speed for Cloudflare, Bunny &amp; Fastly):
-            </div>
-            <div class="scanner-downloads">
-              <a class="dl-chip" data-asset-name="portbridge-scan-windows-amd64.exe" href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">Windows (amd64 .exe)</a>
-              <a class="dl-chip" data-asset-name="portbridge-scan-darwin-arm64" href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">macOS Apple Silicon</a>
-              <a class="dl-chip" data-asset-name="portbridge-scan-darwin-amd64" href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">macOS Intel</a>
-              <a class="dl-chip" data-asset-name="portbridge-scan-linux-amd64" href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">Linux amd64</a>
-              <a class="dl-chip" data-asset-name="portbridge-scan-linux-arm64" href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">Linux arm64 / Termux</a>
-            </div>
-          </div>
-        </div>
+<section class="section">
+  <div class="wrap">
+    <div class="cta-card">
+      <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+      <h2><span class="fa">اولین تانل را امروز بسازید</span><span class="en">Make your first tunnel today</span></h2>
+      <p><span class="fa">با دو سرور رایگان شروع کنید و هر وقت لازم شد ارتقا دهید.</span><span class="en">Start with two servers for free and upgrade when you need to.</span></p>
+      <div class="cta-row center">
+        <a class="btn btn-grad btn-lg" href="#install"><span class="fa">دستور نصب</span><span class="en">Install command</span></a>
+        <a class="btn btn-glass btn-lg" href="https://t.me/portbridge_bot" target="_blank" rel="noopener" dir="ltr">@portbridge_bot</a>
       </div>
     </div>
+  </div>
+</section>
+</main>
 
-    <!-- KEY METRICS STRIP -->
-    <div class="metrics-strip">
-      <div class="metric-cell">
-        <div class="metric-val ltr">10+</div>
-        <div class="metric-lbl" data-lang="fa">پروتکل و حالت استتار تانل</div>
-        <div class="metric-lbl" data-lang="en">Tunnel Transports &amp; Disguises</div>
-      </div>
-      <div class="metric-cell">
-        <div class="metric-val ltr">3 CDNs</div>
-        <div class="metric-lbl" data-lang="fa">مدیریت بومی <span class="ltr">CF / Bunny / Fastly</span></div>
-        <div class="metric-lbl" data-lang="en">Native CF / Bunny / Fastly APIs</div>
-      </div>
-      <div class="metric-cell">
-        <div class="metric-val ltr">100%</div>
-        <div class="metric-lbl" data-lang="fa">بررسی آفلاین لایسنس (<span class="ltr">Ed25519</span>)</div>
-        <div class="metric-lbl" data-lang="en">Offline Ed25519 Verification</div>
-      </div>
-      <div class="metric-cell">
-        <div class="metric-val ltr">1-Click</div>
-        <div class="metric-lbl" data-lang="fa">ارسال به <span class="ltr">3X-UI</span> و آپدیت همه سرورها</div>
-        <div class="metric-lbl" data-lang="en">3X-UI Push &amp; Fleet Updates</div>
-      </div>
-    </div>
-  </section>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="brand"><img src="assets/icon.svg" alt="" width="24" height="24"><span dir="ltr">PortBridge</span></span>
+    <nav>
+      <a href="https://github.com/Nima786/portbridge-releases/releases" target="_blank" rel="noopener"><span class="fa">دانلودها</span><span class="en">Downloads</span></a>
+      <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener"><span class="fa">راهنما</span><span class="en">Guides</span></a>
+      <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener"><span class="fa">تلگرام</span><span class="en">Telegram</span></a>
+    </nav>
+    <small dir="ltr">© 2026 PortBridge</small>
+  </div>
+</footer>
 
-  <!-- =================================================== INTERACTIVE PLATFORM -->
-  <section class="section-band" id="platform">
-    <div class="shell section-inner">
-      <div class="sec-head">
-        <div class="sec-eyebrow">
-          <span data-lang="fa">● بررسی بخش‌های اصلی سامانه</span>
-          <span data-lang="en">● Interactive Platform Tour</span>
-        </div>
-        <h2 data-lang="fa">پنج ماژول حرفه‌ای در یک پنل واحد</h2>
-        <p data-lang="fa">روی هر بخش کلیک کنید تا جزئیات کامل عملکرد و نمای محیط مدیریت آن را ببینید.</p>
-
-        <h2 data-lang="en">Five Production Engines in One Unified Panel</h2>
-        <p data-lang="en">Switch through each module below to see how PortBridge streamlines fleet ops, tunneling, Direct Lab testing, Telegram WebProxy, and CDN workflows.</p>
-      </div>
-
-      <!-- shadcn Pill Tabs -->
-      <div class="showcase-tabs" role="tablist">
-        <button type="button" class="tab-pill active" role="tab" aria-selected="true" data-showcase-tab="panel">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-          <span data-lang="fa">پنل وب و ناوگان سرورها</span>
-          <span data-lang="en">Web Panel &amp; Fleet</span>
-        </button>
-        <button type="button" class="tab-pill" role="tab" aria-selected="false" data-showcase-tab="tunnel">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span data-lang="fa">موتور تانل و Auto-Heal</span>
-          <span data-lang="en">Tunnel Engine &amp; Auto-Heal</span>
-        </button>
-        <button type="button" class="tab-pill" role="tab" aria-selected="false" data-showcase-tab="lab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
-          <span data-lang="fa">آزمایشگاه Direct Lab و 3X-UI</span>
-          <span data-lang="en">Direct Lab &amp; 3X-UI</span>
-        </button>
-        <button type="button" class="tab-pill" role="tab" aria-selected="false" data-showcase-tab="tgproxy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <span data-lang="fa">پروکسی بومی تلگرام</span>
-          <span data-lang="en">Telegram WebProxy</span>
-        </button>
-        <button type="button" class="tab-pill" role="tab" aria-selected="false" data-showcase-tab="cdn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-          <span data-lang="fa">مدیریت CDN و اسکنر IP</span>
-          <span data-lang="en">CDN &amp; ISP Scanner</span>
-        </button>
-      </div>
-
-      <div class="showcase-stage">
-        <!-- PANE 1: WEB PANEL -->
-        <div class="showcase-pane active" data-showcase-pane="panel">
-          <div class="pane-copy">
-            <span class="badge sky" style="align-self:flex-start">
-              <span data-lang="fa">مدیریت متمرکز ناوگان</span>
-              <span data-lang="en">Zero-Friction Fleet Ops</span>
-            </span>
-            <h3 data-lang="fa">تمام سرورهای ایران و خارج زیر یک سقف</h3>
-            <h3 data-lang="en">Control Every Relay &amp; Foreign Server from One Browser Tab</h3>
-            <p data-lang="fa">
-              دیگر نیازی به ورود مداوم با <span class="ltr">SSH</span> به تک‌تک سرورها نیست. سرور جدید را یک‌بار با رمز یا کلید <span class="ltr">SSH</span> (که هرگز روی دیسک ذخیره نمی‌شود) معرفی کنید تا عامل <span class="ltr">PortBridge</span> به‌طور خودکار نصب و متصل شود.
-            </p>
-            <p data-lang="en">
-              Add servers over SSH (credentials are never stored on disk) or join tickets. Even servers with no GitHub access receive an offline bundle pushed directly by the panel over encrypted channels.
-            </p>
-            <ul class="check-list" data-lang="fa">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>نصب آفلاین روی سرور ایران:</strong> انتقال مستقیم باینری از پنل به سرور ایران بدون نیاز به گیت‌هاب.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>آمار لحظه‌ای واقعی:</strong> مصرف <span class="ltr">CPU</span>، رم، <span class="ltr">Mbps</span> آپلود/دانلود، نشست‌های فعال و <span class="ltr">IP</span>های یکتا.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>آپدیت یک‌کلیکی کل سرورها:</strong> دکمه <span class="ltr">Update Everything</span> تمام سرورها را به‌نوبت ارتقا می‌دهد.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>امنیت پنل وب:</strong> اتصال دامنه با <span class="ltr">Let's Encrypt SSL</span> رایگان و مسیر مخفی ورود <span class="ltr">Secret Path</span>.</span></li>
-            </ul>
-            <ul class="check-list" data-lang="en">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Offline Iran Bootstrap:</strong> Panel pushes its own release archive when a relay lacks GitHub reachability.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Live Telemetry:</strong> Real-time CPU, RAM, active sessions, unique client IPs, and throughput.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>1-Click Fleet Updates:</strong> Sequentially upgrade panel and all agents without dropping configs.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Hardened Access:</strong> Auto Let's Encrypt HTTPS + custom secret login path against scanners.</span></li>
-            </ul>
-          </div>
-
-          <div class="pane-visual">
-            <div class="mock-window">
-              <div class="mock-bar">
-                <span class="ltr">PortBridge Panel · Fleet Overview</span>
-                <span class="chip-stat ok" data-lang="fa">۵ سرور آنلاین</span>
-                <span class="chip-stat ok" data-lang="en">5 Online</span>
-              </div>
-              <div class="mock-body">
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title"><span class="live-dot"></span><span data-lang="fa">سرور ایران — تهران</span><span data-lang="en">Iran Relay — Tehran</span> <span class="chip-stat sky ltr">Relay</span></div>
-                    <div class="mock-srv-sub ltr"><span data-live-version>v0.17.118</span> · BBR On · Firewall Locked</div>
-                  </div>
-                  <div class="mock-metrics ltr">
-                    <span class="chip-stat">CPU 14%</span>
-                    <span class="chip-stat ok">412 Mbps</span>
-                    <span class="chip-stat">184 IPs</span>
-                  </div>
-                </div>
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title"><span class="live-dot"></span><span data-lang="fa">سرور آلمان — فرانکفورت</span><span data-lang="en">Germany — Frankfurt</span> <span class="chip-stat ltr">Foreign</span></div>
-                    <div class="mock-srv-sub ltr">3X-UI Connected · Direct Lab Ready</div>
-                  </div>
-                  <div class="mock-metrics ltr">
-                    <span class="chip-stat">CPU 9%</span>
-                    <span class="chip-stat ok">398 Mbps</span>
-                    <span class="chip-stat">3 Tunnels</span>
-                  </div>
-                </div>
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title"><span class="live-dot"></span><span data-lang="fa">سرور هلند — آمستردام</span><span data-lang="en">Netherlands — Amsterdam</span> <span class="chip-stat ltr">Foreign</span></div>
-                    <div class="mock-srv-sub ltr">Telegram WebProxy Active · Auto-Heal Standby</div>
-                  </div>
-                  <div class="mock-metrics ltr">
-                    <span class="chip-stat">CPU 6%</span>
-                    <span class="chip-stat sky">Backup Ready</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PANE 2: TUNNEL ENGINE -->
-        <div class="showcase-pane" data-showcase-pane="tunnel">
-          <div class="pane-copy">
-            <span class="badge emerald" style="align-self:flex-start">
-              <span data-lang="fa">عبور هوشمند از اختلال</span>
-              <span data-lang="en">Anti-DPI Transport Engine</span>
-            </span>
-            <h3 data-lang="fa">موتور تانل مستقیم و معکوس با ابزار Find Best Mode</h3>
-            <h3 data-lang="en">Direct, Reverse, Multi-Hop &amp; Automated Best-Mode Probing</h3>
-            <p data-lang="fa">
-              به‌جای آزمون‌وخطای دستی روی ده‌ها پروتکل، ابزار هوشمند <span class="ltr">Find Best Tunnel Mode</span> تمامی حالت‌ها را به‌صورت واقعی بین دو سرور شما تست می‌کند و پایدارترین و سریع‌ترین مسیر را پیشنهاد می‌دهد.
-            </p>
-            <p data-lang="en">
-              Run automated real-throughput probes between your Relay and Foreign servers to pinpoint the cleanest transport, then attach backup CDN or secondary IP routes with continuous Auto-Heal data-flow verification.
-            </p>
-            <ul class="check-list" data-lang="fa">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>پشتیبانی از هر دو حالت مستقیم و معکوس:</strong> در حالت معکوس نیازی به باز کردن پورت تانل روی سرور خارج نیست.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>سیستم <span class="ltr">Auto-Heal</span> واقعی:</strong> تشخیص استال شدن جریان داده (نه صرفاً پینگ) و سوئیچ خودکار به مسیر پشتیبان.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>حفظ <span class="ltr">IP</span> واقعی کاربر و تانل چندمرحله‌ای:</strong> پشتیبانی کامل از <span class="ltr">PROXY Protocol v1/v2</span> و <span class="ltr">Multi-Hop</span>.</span></li>
-            </ul>
-            <ul class="check-list" data-lang="en">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Direct &amp; Reverse Topologies:</strong> Origin dials in for reverse setups — zero exposed foreign tunnel ports.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Data-Flow Auto-Heal:</strong> Detects silent DPI blackholes and fails over seamlessly to CDN or backup IPs.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>PROXY Protocol &amp; Multi-Hop:</strong> Preserve true client IPs for 3X-UI limits and chain multiple hops.</span></li>
-            </ul>
-          </div>
-
-          <div class="pane-visual">
-            <div class="mock-window">
-              <div class="mock-bar">
-                <span class="ltr">Topology &amp; Transport Matrix</span>
-                <span class="chip-stat ok ltr">Auto-Heal Active</span>
-              </div>
-              <div class="mock-body">
-                <div class="topo-flow">
-                  <div class="topo-node">
-                    <strong data-lang="fa">کاربران</strong>
-                    <strong data-lang="en">Clients</strong>
-                    <span class="ltr">Real IP</span>
-                  </div>
-                  <div class="topo-link" aria-hidden="true">
-                    <svg viewBox="0 0 64 18" fill="none">
-                      <line x1="2" y1="6" x2="62" y2="6" class="beam-fwd"/>
-                      <line x1="2" y1="12" x2="62" y2="12" class="beam-rev"/>
-                    </svg>
-                  </div>
-                  <div class="topo-node">
-                    <strong data-lang="fa">سرور ایران</strong>
-                    <strong data-lang="en">Iran Relay</strong>
-                    <span class="ltr">Edge Listener</span>
-                  </div>
-                  <div class="topo-link" aria-hidden="true">
-                    <svg viewBox="0 0 64 18" fill="none">
-                      <line x1="2" y1="6" x2="62" y2="6" class="beam-fwd"/>
-                      <line x1="2" y1="12" x2="62" y2="12" class="beam-rev"/>
-                    </svg>
-                  </div>
-                  <div class="topo-node">
-                    <strong data-lang="fa">سرور خارج</strong>
-                    <strong data-lang="en">Foreign Origin</strong>
-                    <span class="ltr">3X-UI / Service</span>
-                  </div>
-                </div>
-                <div class="proto-grid">
-                  <div class="proto-card">
-                    <strong class="ltr">Fake TLS + Real-Website</strong>
-                    <span data-lang="fa">استتار کامل با <span class="ltr">SNI</span> سایت‌های مجاز</span>
-                    <span data-lang="en">uTLS + SNI website camouflage</span>
-                  </div>
-                  <div class="proto-card">
-                    <strong class="ltr">WS / XHTTP / gRPC / H3</strong>
-                    <span data-lang="fa">سازگار با مسیر مستقیم و <span class="ltr">CDN</span></span>
-                    <span data-lang="en">Direct &amp; CDN-compatible streams</span>
-                  </div>
-                  <div class="proto-card">
-                    <strong class="ltr">KCP + FEC &amp; Port-Hop</strong>
-                    <span data-lang="fa">مقاوم در برابر پکت‌لاس سنگین</span>
-                    <span data-lang="en">Packet-loss resilient UDP + FEC</span>
-                  </div>
-                  <div class="proto-card">
-                    <strong class="ltr">WebRTC &amp; Asymmetric</strong>
-                    <span data-lang="fa">مسیر دوگانه ضد فیلتر هوشمند</span>
-                    <span data-lang="en">Dual-path &amp; WebRTC masking</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PANE 3: DIRECT CONFIG LAB -->
-        <div class="showcase-pane" data-showcase-pane="lab">
-          <div class="pane-copy">
-            <span class="badge sky" style="align-self:flex-start">
-              <span data-lang="fa">آزمایشگاه ایزوله تست کانفیگ</span>
-              <span data-lang="en">Zero-Risk Protocol Benchmarking</span>
-            </span>
-            <h3 data-lang="fa">کانفیگ‌های Direct را بسازید، روی اپراتورها تست کنید و با یک کلیک به 3X-UI بفرستید</h3>
-            <h3 data-lang="en">Spin Up an Isolated Direct Lab &amp; Push the Winner to 3X-UI in One Click</h3>
-            <p data-lang="fa">
-              بدون کوچک‌ترین تغییری در پنل <span class="ltr">3X-UI</span> اصلی، آزمایشگاه موقت <span class="ltr">PortBridge</span> همه کانفیگ‌های روز را با <span class="ltr">SSL</span> و <span class="ltr">CDN</span> آماده می‌کند تا روی سیم‌کارت‌های همراه اول، ایرانسل، رایتل و شاتل تست واقعی بگیرید.
-            </p>
-            <p data-lang="en">
-              Test VLESS Reality, XHTTP, WebSocket, gRPC, TLS Fragmentation, and Cloudflare / Bunny / Fastly CDN paths in a temporary sandbox without touching live users — then promote the fastest config straight into 3X-UI.
-            </p>
-            <ul class="check-list" data-lang="fa">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>صفحه تست مهمان بدون نیاز به لاگین:</strong> لینک اختصاصی با سابسکریپشن موقت برای تست سریع روی گوشی.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>پوش یک‌کلیکی به <span class="ltr">3X-UI</span>:</strong> انتقال دائمی کانفیگ برنده و پاک‌سازی خودکار رکوردهای موقت <span class="ltr">DNS</span> و گواهی‌ها.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>پشتیبانی از سه <span class="ltr">CDN</span> هم‌زمان:</strong> تست مقایسه واقعی مسیر مستقیم کنار <span class="ltr">Cloudflare</span>، <span class="ltr">Bunny</span> و <span class="ltr">Fastly</span>.</span></li>
-            </ul>
-            <ul class="check-list" data-lang="en">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Zero-Login Guest Test Portal:</strong> Share a clean mobile subscription link to test across ISPs immediately.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>1-Click 3X-UI Promotion:</strong> Writes the winning inbound cleanly into 3X-UI and cleans up all temp lab files &amp; DNS records.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Multi-CDN Side-by-Side:</strong> Compare Direct Reality vs Cloudflare, Bunny, and Fastly CDN configs live.</span></li>
-            </ul>
-          </div>
-
-          <div class="pane-visual">
-            <div class="mock-window">
-              <div class="mock-bar">
-                <span class="ltr">Direct Config Lab · Session Active</span>
-                <span class="chip-stat sky ltr">Guest Portal Ready</span>
-              </div>
-              <div class="mock-body">
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title ltr">VLESS · XHTTP + Bunny CDN</div>
-                    <div class="mock-srv-sub" data-lang="fa">عملکرد عالی روی همراه اول و ایرانسل</div>
-                    <div class="mock-srv-sub" data-lang="en">Cache Bypass + Auto SSL Active</div>
-                  </div>
-                  <span class="chip-stat ok" data-lang="fa">ارسال به 3X-UI</span>
-                  <span class="chip-stat ok" data-lang="en">Push to 3X-UI</span>
-                </div>
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title ltr">VLESS · Reality (uTLS Chrome)</div>
-                    <div class="mock-srv-sub" data-lang="fa">مسیر مستقیم کم‌تاخیر بدون واسطه</div>
-                    <div class="mock-srv-sub" data-lang="en">Direct Low-Latency Route</div>
-                  </div>
-                  <span class="chip-stat" data-lang="fa">کپی کانفیگ</span>
-                  <span class="chip-stat" data-lang="en">Copy URI</span>
-                </div>
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title ltr">VLESS · WS + Fastly / Cloudflare</div>
-                    <div class="mock-srv-sub" data-lang="fa">همراه با <span class="ltr">ALPN http/1.1</span> و <span class="ltr">Clean-IP</span></div>
-                    <div class="mock-srv-sub" data-lang="en">Streaming Miss + Clean Edge IP</div>
-                  </div>
-                  <span class="chip-stat" data-lang="fa">لینک ساب</span>
-                  <span class="chip-stat" data-lang="en">Sub Link</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PANE 4: TELEGRAM WEBPROXY -->
-        <div class="showcase-pane" data-showcase-pane="tgproxy">
-          <div class="pane-copy">
-            <span class="badge emerald" style="align-self:flex-start">
-              <span data-lang="fa">پروکسی رسمی نسل جدید تلگرام</span>
-              <span data-lang="en">Native tg://webproxy</span>
-            </span>
-            <h3 data-lang="fa">ساخت پروکسی وب تلگرام بدون MTProxy و حتی وقتی پورت ۴۴۳ اشغال است</h3>
-            <h3 data-lang="en">Instant Telegram WebProxy over Bunny, Cloudflare, or Direct TLS</h3>
-            <p data-lang="fa">
-              به‌جای پروکسی‌های قدیمی <span class="ltr">MTProxy</span> که سریع مسدود می‌شوند، <span class="ltr">PortBridge</span> به‌صورت بومی پروکسی وب رسمی تلگرام را روی سرور خارج شما راه‌اندازی می‌کند تا کاربران بدون نیاز به <span class="ltr">VPN</span> به تلگرام متصل شوند.
-            </p>
-            <p data-lang="en">
-              Provision official Telegram HTTPS/WebSocket proxies directly from your panel with automatic Cloudflare Origin Rules (so busy port 443 services never conflict), Bunny CDN Pull Zones, or Direct TLS.
-            </p>
-            <ul class="check-list" data-lang="fa">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>پشتیبانی از پورت دلخواه روی <span class="ltr">Cloudflare</span>:</strong> ساخت خودکار <span class="ltr">Origin Rules</span> حتی اگر پورت ۴۴۳ سرور اشغال باشد.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>لینک اتصال یک‌کلیکی و <span class="ltr">QR Code</span>:</strong> تولید فوری <span class="ltr">t.me/webproxy</span> و <span class="ltr">tg://webproxy</span> آماده اشتراک‌گذاری.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>چرخش آنی کلید (<span class="ltr">Rotate Secret</span>):</strong> تغییر رمز دسترسی پروکسی با یک کلیک در هر زمان.</span></li>
-            </ul>
-            <ul class="check-list" data-lang="en">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Works Even When Port 443 Is Busy:</strong> Automatically creates Cloudflare Origin Rules to route traffic to your chosen backend port.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Instant Share Links &amp; QR:</strong> Generates ready-to-tap <code>t.me/webproxy</code> &amp; <code>tg://webproxy</code> links.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Live Secret Rotation:</strong> Rotate credentials in one click without tearing down your domain or CDN rules.</span></li>
-            </ul>
-          </div>
-
-          <div class="pane-visual">
-            <div class="mock-window">
-              <div class="mock-bar">
-                <span class="ltr">Telegram WebProxy · Provisioned</span>
-                <span class="chip-stat ok ltr">Active · HTTPS/WS</span>
-              </div>
-              <div class="mock-body">
-                <div class="mock-srv-row">
-                  <div class="mock-srv-info">
-                    <div class="mock-srv-title ltr">tg.yourdomain.com</div>
-                    <div class="mock-srv-sub ltr">Mode: Cloudflare CDN · Origin Port 2087 (Auto Origin Rule)</div>
-                  </div>
-                  <span class="chip-stat ok ltr">Live</span>
-                </div>
-                <pre class="mini-term"><span class="dim"># One-click Telegram connect link</span>
-<span class="sky">https://t.me/webproxy</span>?server=tg.yourdomain.com&amp;port=443&amp;secret=<span class="ok">ee••••••••••••</span>
-
-<span class="dim"># Supported provisioning modes</span>
-<span class="ok">✓</span> Cloudflare CDN (Auto DNS + Origin Rule)
-<span class="ok">✓</span> Bunny CDN Pull Zone (Auto WebSocket + SSL)
-<span class="ok">✓</span> Direct Let's Encrypt TLS</pre>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- PANE 5: CDN & SCANNER -->
-        <div class="showcase-pane" data-showcase-pane="cdn">
-          <div class="pane-copy">
-            <span class="badge sky" style="align-self:flex-start">
-              <span data-lang="fa">مدیریت چندگانه CDN + اسکنر واقعی</span>
-              <span data-lang="en">Multi-CDN &amp; Local ISP Benchmark</span>
-            </span>
-            <h3 data-lang="fa">مدیریت <span class="ltr">Cloudflare</span>، <span class="ltr">Bunny</span> و <span class="ltr">Fastly</span> کنار اسکنر محلی <span class="ltr">IP</span> تمیز</h3>
-            <h3 data-lang="en">Automate Cloudflare, Bunny &amp; Fastly + Benchmark Clean Edge IPs Locally</h3>
-            <p data-lang="fa">
-              کلیدهای <span class="ltr">API</span> شما با الگوریتم <span class="ltr">AES-256-GCM</span> داخل پنل رمزنگاری می‌شوند و ساخت رکوردهای <span class="ltr">DNS</span>، <span class="ltr">Pull Zone</span>های بانی و سرویس‌های <span class="ltr">VCL</span> فستلی تماماً خودکار انجام می‌شود.
-            </p>
-            <p data-lang="en">
-              Manage all three CDN providers with AES-256-GCM encrypted credentials, then run the standalone <code>portbridge-scan</code> binary directly from your home or mobile ISP to rank real TLS latency, download, and upload throughput.
-            </p>
-            <ul class="check-list" data-lang="fa">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>تنظیم خودکار <span class="ltr">Cache Bypass</span> و <span class="ltr">WebSocket</span>:</strong> روی <span class="ltr">Bunny</span> و <span class="ltr">Fastly</span> بدون نیاز به نوشتن کد دستی.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>اسکنر مستقل برای همه سیستم‌ها:</strong> اجرای ساده روی ویندوز، مک، لینوکس و اندروید (<span class="ltr">Termux</span>).</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>اندازه‌گیری واقعی پینگ، دانلود و آپلود:</strong> پیدا کردن بهترین <span class="ltr">IP</span> تمیز مخصوص اپراتور خودتان.</span></li>
-            </ul>
-            <ul class="check-list" data-lang="en">
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Auto Cache Bypass &amp; Streaming:</strong> Configures Bunny Pull Zones and Fastly VCL automatically for tunnel &amp; Xray traffic.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Cross-Platform Scanner:</strong> Zero-install native binaries for Windows, macOS, Linux, and Android Termux.</span></li>
-              <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span><strong>Real Throughput Ranking:</strong> Measures true TLS handshake RTT, download, and upload speed on your local ISP.</span></li>
-            </ul>
-          </div>
-
-          <div class="pane-visual">
-            <div class="mock-window">
-              <div class="mock-bar">
-                <span class="ltr">portbridge-scan · Local ISP Benchmark</span>
-                <span class="chip-stat ok ltr">CF · Bunny · Fastly</span>
-              </div>
-              <div class="mock-body">
-                <pre class="mini-term"><span class="dim">$ ./portbridge-scan --provider cloudflare --top 5</span>
-<span class="sky">RANK  EDGE IP          TLS RTT    DOWNLOAD     UPLOAD</span>
-<span class="ok"> #1   104.18.xx.14     48 ms      94.6 Mbps    38.2 Mbps</span>
-<span class="ok"> #2   172.67.xx.91     53 ms      88.1 Mbps    34.9 Mbps</span>
- #3   162.159.xx.7     61 ms      76.4 Mbps    29.5 Mbps
-<span class="dim">-------------------------------------------------------</span>
-<span class="ok">✓</span> Ready to paste into PortBridge CDN Route or Direct Lab</pre>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================================================= ENGINEERING BENTO GRID -->
-  <section class="section-band" id="architecture">
-    <div class="shell section-inner">
-      <div class="sec-head">
-        <div class="sec-eyebrow">
-          <span data-lang="fa">● معماری، امنیت و پایداری</span>
-          <span data-lang="en">● Production Engineering</span>
-        </div>
-        <h2 data-lang="fa">طراحی‌شده برای شرایط واقعی شبکه و اختلال سنگین</h2>
-        <p data-lang="fa">جزییات مهندسی که باعث می‌شود سرورهای شما ماه‌ها بدون نیاز به مداخله دستی پایدار بمانند.</p>
-
-        <h2 data-lang="en">Built for Hostile Networks &amp; Unattended Uptime</h2>
-        <p data-lang="en">Security, kernel optimization, abuse controls, and migration backups engineered directly into the core binary.</p>
-      </div>
-
-      <div class="bento-grid">
-        <article class="bento-card span-2">
-          <div class="bento-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-          </div>
-          <h3 data-lang="fa">فایروال هوشمند، سهمیه ترافیک و محافظ ضد سوءاستفاده</h3>
-          <h3 data-lang="en">Firewall Port Locking, Traffic Quotas &amp; Per-IP Abuse Guard</h3>
-          <p data-lang="fa">
-            به‌صورت خودکار پورت‌های غیرضروری سرور را با <span class="ltr">iptables</span> قفل می‌کند، امکان تعیین سقف مصرف ترافیک برای هر تانل را می‌دهد و با کنترل تعداد نشست‌های همزمان هر <span class="ltr">IP</span>، از سوءاستفاده و فشار ناخواسته روی سرور جلوگیری می‌کند.
-          </p>
-          <p data-lang="en">
-            Lock exposed ports automatically with <code>iptables</code>, enforce per-tunnel monthly traffic quotas, and throttle abusive client IPs in real time — without needing third-party firewall panels.
-          </p>
-        </article>
-
-        <article class="bento-card">
-          <div class="bento-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-          </div>
-          <h3 data-lang="fa">تیونینگ یک‌کلیکی کرنل و BBR</h3>
-          <h3 data-lang="en">1-Click BBR &amp; Kernel Tuning</h3>
-          <p data-lang="fa">
-            فعال‌سازی خودکار <span class="ltr">TCP BBR</span> و تنظیم بهینه بافرهای شبکه و <span class="ltr">sysctl</span> برای دستیابی به بیشترین سرعت و کمترین نوسان پینگ.
-          </p>
-          <p data-lang="en">
-            Applies tuned TCP BBR congestion control, socket buffers, and file descriptor limits in one click on every server.
-          </p>
-        </article>
-
-        <article class="bento-card">
-          <div class="bento-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </div>
-          <h3 data-lang="fa">رمزنگاری کلیدها و عدم ذخیره رمز SSH</h3>
-          <h3 data-lang="en">AES-256-GCM Vault &amp; Zero Stored SSH Passwords</h3>
-          <p data-lang="fa">
-            کلیدهای <span class="ltr">API</span> شرکت‌های <span class="ltr">CDN</span> با رمزنگاری <span class="ltr">AES-256-GCM</span> نگهداری می‌شوند و رمز عبور یا کلید <span class="ltr">SSH</span> سرورها هرگز روی دیسک ذخیره نمی‌شود.
-          </p>
-          <p data-lang="en">
-            CDN tokens are encrypted at rest with AES-256-GCM, and server SSH passwords or private keys are never persisted anywhere.
-          </p>
-        </article>
-
-        <article class="bento-card">
-          <div class="bento-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          </div>
-          <h3 data-lang="fa">بکاپ رمزنگاری‌شده و اعلان تلگرام</h3>
-          <h3 data-lang="en">Encrypted Migration Backups &amp; Telegram Alerts</h3>
-          <p data-lang="fa">
-            گرفتن بکاپ کامل از تنظیمات پنل برای مهاجرت سریع به سرور جدید، به همراه هشدارهای فوری تلگرامی هنگام قطعی، فیل‌اور یا اتمام سهمیه.
-          </p>
-          <p data-lang="en">
-            Export optional password-encrypted panel migration bundles and receive real-time Telegram alerts on route failovers or quota limits.
-          </p>
-        </article>
-
-        <article class="bento-card">
-          <div class="bento-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-          </div>
-          <h3 data-lang="fa">منوی ترمینال و CLI کامل</h3>
-          <h3 data-lang="en">Full Interactive Terminal Menu &amp; CLI</h3>
-          <p data-lang="fa">
-            علاوه بر پنل وب گرافیکی، ابزار <span class="ltr">portbridge-menu</span> و تست سرعت درون‌تانلی (<span class="ltr">speedtest</span>) مستقیماً از ترمینال نیز در دسترس است.
-          </p>
-          <p data-lang="en">
-            Prefer SSH? The full interactive <code>portbridge-menu</code> TUI and built-in in-tunnel <code>speedtest</code> command ship in the same binary.
-          </p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ====================================================== PRICING & MATRIX -->
-  <section class="section-band" id="pricing">
-    <div class="shell section-inner">
-      <div class="sec-head">
-        <div class="sec-eyebrow">
-          <span data-lang="fa">● پلن‌ها و مقایسه امکانات</span>
-          <span data-lang="en">● Transparent Plans</span>
-        </div>
-        <h2 data-lang="fa">با نسخه رایگان شروع کنید و هر زمان خواستید ارتقا دهید</h2>
-        <p data-lang="fa">نسخه رایگان بدون محدودیت زمانی در دسترس است؛ برای دسترسی به ابزارهای حرفه‌ای، لایسنس آفلاین دریافت کنید.</p>
-
-        <h2 data-lang="en">Free Forever for Personal Use. Pro When You Scale.</h2>
-        <p data-lang="en">Offline Ed25519 keys delivered instantly via @portbridge_bot — active tunnels never depend on a license server.</p>
-      </div>
-
-      <!-- 3-Column shadcn Pricing Cards -->
-      <div class="pricing-grid">
-        <div class="price-card">
-          <div class="price-head">
-            <span class="price-name" data-lang="fa">رایگان (Free)</span>
-            <span class="price-name" data-lang="en">Free</span>
-            <span class="badge" data-lang="fa">همیشه رایگان</span>
-            <span class="badge" data-lang="en">Forever Free</span>
-          </div>
-          <div class="price-quota" data-lang="fa">۲ سرور · ۲ تانل</div>
-          <div class="price-quota" data-lang="en">2 Servers · 2 Tunnels</div>
-          <p class="price-desc" data-lang="fa">مناسب تست کامل سامانه و استفاده شخصی (۱ سرور ایران + ۱ سرور خارج) به همراه ابزارهای اصلی.</p>
-          <p class="price-desc" data-lang="en">Ideal for personal setups (1 Relay + 1 Foreign) with core tunneling, Web Panel, and Find Best Tunnel Mode.</p>
-          <div class="price-sep"></div>
-          <ul class="check-list" data-lang="fa">
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>پنل وب، مانیتورینگ زنده و تست سرعت</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>ابزار <span class="ltr">Find Best Tunnel Mode</span> و اسکن <span class="ltr">SNI</span></span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>تیونینگ یک‌کلیکی <span class="ltr">BBR</span> و فایروال</span></li>
-          </ul>
-          <ul class="check-list" data-lang="en">
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Full Web Panel, live telemetry &amp; speedtest</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Find Best Tunnel Mode &amp; SNI scanner</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>1-click BBR tuning &amp; iptables shield</span></li>
-          </ul>
-          <a href="#install" class="btn">
-            <span data-lang="fa">نصب رایگان</span>
-            <span data-lang="en">Install Free</span>
-          </a>
-        </div>
-
-        <div class="price-card featured">
-          <div class="price-head">
-            <span class="price-name" data-lang="fa">حرفه‌ای (Pro)</span>
-            <span class="price-name" data-lang="en">Pro</span>
-            <span class="badge emerald" data-lang="fa">پیشنهاد ویژه</span>
-            <span class="badge emerald" data-lang="en">Most Popular</span>
-          </div>
-          <div class="price-quota" data-lang="fa">۲۰ سرور · تانل نامحدود</div>
-          <div class="price-quota" data-lang="en">20 Servers · Unlimited Tunnels</div>
-          <p class="price-desc" data-lang="fa">دسترسی کامل به آزمایشگاه <span class="ltr">Direct Lab</span>، پروکسی تلگرام، <span class="ltr">Auto-Heal</span> و مدیریت <span class="ltr">CDN</span>ها.</p>
-          <p class="price-desc" data-lang="en">Unlocks Direct Config Lab + 3X-UI Push, Telegram WebProxy, Auto-Heal, all CDN managers, and Quotas.</p>
-          <div class="price-sep"></div>
-          <ul class="check-list" data-lang="fa">
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>آزمایشگاه <span class="ltr">Direct Config Lab</span> + ارسال به <span class="ltr">3X-UI</span></span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>پروکسی بومی تلگرام (<span class="ltr">CF / Bunny / TLS</span>)</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>سیستم <span class="ltr">Auto-Heal</span>، مدیریت <span class="ltr">CDN</span> و سهمیه ترافیک</span></li>
-          </ul>
-          <ul class="check-list" data-lang="en">
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Direct Config Lab + 1-click 3X-UI push</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Native Telegram WebProxy (CF / Bunny / TLS)</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Auto-Heal, CDN Managers &amp; Traffic Quotas</span></li>
-          </ul>
-          <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn primary">
-            <span data-lang="fa">دریافت لایسنس Pro</span>
-            <span data-lang="en">Get Pro License</span>
-          </a>
-        </div>
-
-        <div class="price-card">
-          <div class="price-head">
-            <span class="price-name" data-lang="fa">نمایندگی / دائمی</span>
-            <span class="price-name" data-lang="en">Agency &amp; Lifetime</span>
-            <span class="badge sky" data-lang="fa">نامحدود</span>
-            <span class="badge sky" data-lang="en">Unlimited</span>
-          </div>
-          <div class="price-quota" data-lang="fa">سرور و تانل نامحدود</div>
-          <div class="price-quota" data-lang="en">Unlimited Everything</div>
-          <p class="price-desc" data-lang="fa">مناسب تیم‌ها و ناوگان‌های بزرگ با امکان تهیه به‌صورت ماهانه، سالانه یا مادام‌العمر (<span class="ltr">Lifetime</span>).</p>
-          <p class="price-desc" data-lang="en">For large multi-region fleets and operators. Available monthly, yearly, or as a one-time Lifetime key.</p>
-          <div class="price-sep"></div>
-          <ul class="check-list" data-lang="fa">
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>تمامی امکانات نسخه <span class="ltr">Pro</span> بدون هیچ محدودیتی</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>تعداد سرور و تانل کاملاً نامحدود</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>امکان انتقال آسان لایسنس به سرور جدید از ربات</span></li>
-          </ul>
-          <ul class="check-list" data-lang="en">
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Every Pro capability with zero caps</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Unlimited managed servers &amp; tunnels</span></li>
-            <li><span class="check-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span>Self-service VPS transfer right in @portbridge_bot</span></li>
-          </ul>
-          <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn">
-            <span data-lang="fa">سفارش در ربات تلگرام</span>
-            <span data-lang="en">Order via @portbridge_bot</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Detailed Feature Matrix -->
-      <div class="matrix-wrap">
-        <table class="matrix">
-          <thead>
-            <tr>
-              <th data-lang="fa">مقایسه دقیق امکانات</th>
-              <th class="c" data-lang="fa">رایگان (Free)</th>
-              <th class="c" data-lang="fa">حرفه‌ای (Pro)</th>
-              <th class="c" data-lang="fa">نمایندگی / دائمی</th>
-
-              <th data-lang="en">Feature Comparison</th>
-              <th class="c" data-lang="en">Free</th>
-              <th class="c" data-lang="en">Pro</th>
-              <th class="c" data-lang="en">Agency / Lifetime</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-lang="fa">تعداد سرورهای متصل</td>
-              <td class="c" data-lang="fa">تا ۲ سرور</td>
-              <td class="c" data-lang="fa">تا ۲۰ سرور</td>
-              <td class="c" data-lang="fa">نامحدود</td>
-
-              <td data-lang="en">Managed Servers</td>
-              <td class="c" data-lang="en">Up to 2</td>
-              <td class="c" data-lang="en">Up to 20</td>
-              <td class="c" data-lang="en">Unlimited</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">تعداد تانل‌های فعال</td>
-              <td class="c" data-lang="fa">تا ۲ تانل</td>
-              <td class="c" data-lang="fa">نامحدود</td>
-              <td class="c" data-lang="fa">نامحدود</td>
-
-              <td data-lang="en">Active Tunnels</td>
-              <td class="c" data-lang="en">Up to 2</td>
-              <td class="c" data-lang="en">Unlimited</td>
-              <td class="c" data-lang="en">Unlimited</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">پنل وب، مانیتورینگ، تست سرعت، <span class="ltr">BBR</span>، فایروال و <span class="ltr">Find Best Mode</span></td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-
-              <td data-lang="en">Web Panel, Telemetry, Speedtest, BBR, Firewall &amp; Find Best Mode</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">آزمایشگاه <span class="ltr">Direct Config Lab</span> و ارسال یک‌کلیکی به <span class="ltr">3X-UI</span></td>
-              <td class="c no" data-lang="fa">—</td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-
-              <td data-lang="en">Direct Config Lab + 1-Click 3X-UI Push</td>
-              <td class="c no" data-lang="en">—</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">پروکسی وب تلگرام (<span class="ltr">tg://webproxy</span> روی <span class="ltr">CF / Bunny / TLS</span>)</td>
-              <td class="c no" data-lang="fa">—</td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-
-              <td data-lang="en">Native Telegram WebProxy (CF / Bunny / Direct TLS)</td>
-              <td class="c no" data-lang="en">—</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">سیستم <span class="ltr">Auto-Heal</span> و <span class="ltr">Failover</span> هوشمند</td>
-              <td class="c no" data-lang="fa">—</td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-
-              <td data-lang="en">Smart Auto-Heal &amp; Route Failover</td>
-              <td class="c no" data-lang="en">—</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">مدیریت <span class="ltr">Cloudflare / Bunny / Fastly CDN</span> و یکپارچگی <span class="ltr">Clean-IP</span></td>
-              <td class="c no" data-lang="fa">—</td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-
-              <td data-lang="en">Cloudflare / Bunny / Fastly Managers &amp; Clean-IP Integration</td>
-              <td class="c no" data-lang="en">—</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-            </tr>
-            <tr>
-              <td data-lang="fa">سهمیه ترافیک و محافظ ضد سوءاستفاده (<span class="ltr">Quotas &amp; Abuse Guard</span>)</td>
-              <td class="c no" data-lang="fa">—</td>
-              <td class="c yes" data-lang="fa">✓</td>
-              <td class="c yes" data-lang="fa">✓</td>
-
-              <td data-lang="en">Traffic Quotas &amp; Per-IP Abuse Guard</td>
-              <td class="c no" data-lang="en">—</td>
-              <td class="c yes" data-lang="en">✓</td>
-              <td class="c yes" data-lang="en">✓</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="callout">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-        <p data-lang="fa">
-          <strong>بررسی کاملاً آفلاین و امکان انتقال سرور:</strong> لایسنس‌های <span class="ltr">PortBridge</span> با امضای دیجیتال <span class="ltr">Ed25519</span> مستقیماً روی پنل شما بررسی می‌شوند و به هیچ سرور خارجی وابسته نیستند؛ بنابراین در زمان قطعی یا اختلال اینترنت بین‌الملل، هیچ تانل فعالی هرگز متوقف نمی‌شود. در صورت تعویض سرور <span class="ltr">VPS</span> نیز می‌توانید مستقیماً از داخل ربات <strong class="ltr">@portbridge_bot</strong> لایسنس را به سرور جدید منتقل کنید.
-        </p>
-        <p data-lang="en">
-          <strong>100% Offline Verification &amp; Easy Server Transfer:</strong> Keys use cryptographic Ed25519 signatures verified locally on your panel — active tunnels never stop during internet outages. Switching VPS providers? Transfer your license to a new machine directly inside <strong>@portbridge_bot</strong>.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- =============================================================== FAQ -->
-  <section class="section-band" id="faq">
-    <div class="shell section-inner">
-      <div class="sec-head">
-        <div class="sec-eyebrow">
-          <span data-lang="fa">● پاسخ به پرسش‌های پرتکرار</span>
-          <span data-lang="en">● Frequently Asked Questions</span>
-        </div>
-        <h2 data-lang="fa">سوالات متداول</h2>
-        <p data-lang="fa">پاسخ شفاف و کوتاه به مهم‌ترین سوالاتی که مدیران سرور پیش از نصب می‌پرسند.</p>
-
-        <h2 data-lang="en">Common Questions</h2>
-        <p data-lang="en">Straight answers on offline Iran deploys, licensing, busy port 443, and 3X-UI safety.</p>
-      </div>
-
-      <div class="faq-list">
-        <div class="faq-item open">
-          <button type="button" class="faq-trigger" aria-expanded="true">
-            <span data-lang="fa">اگر سرور ایران به گیت‌هاب دسترسی نداشته باشد، نصب چطور انجام می‌شود؟</span>
-            <span data-lang="en">How do I install on an Iran Relay server that cannot reach GitHub?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="faq-content">
-            <span data-lang="fa">پنل وب <span class="ltr">PortBridge</span> را روی سرور خارج نصب کنید و سپس سرور ایران را از داخل پنل اضافه نمایید. پنل به‌صورت خودکار نسخه خودش را از طریق <span class="ltr">SSH</span> مستقیماً به سرور ایران ارسال و بدون هیچ نیازی به دسترسی گیت‌هاب نصب می‌کند.</span>
-            <span data-lang="en">Install the PortBridge Web Panel on your foreign server, then add your Iran Relay inside the panel. PortBridge pushes its own embedded release archive over SSH automatically — zero GitHub access required on the relay.</span>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-trigger" aria-expanded="false">
-            <span data-lang="fa">آیا آزمایشگاه Direct Config Lab تنظیمات فعلی 3X-UI را تغییر می‌دهد یا خراب می‌کند؟</span>
-            <span data-lang="en">Does Direct Config Lab modify or break my existing 3X-UI setup?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="faq-content">
-            <span data-lang="fa">خیر؛ آزمایشگاه کاملاً ایزوله و روی پورت‌های موقت مجزا اجرا می‌شود و هیچ تغییری در <span class="ltr">3X-UI</span> ایجاد نمی‌کند. تنها زمانی که خودتان کانفیگ برنده را انتخاب کرده و روی دکمه انتقال به <span class="ltr">3X-UI</span> بزنید، همان یک اینباند به‌صورت تمیز اضافه شده و تمام فایل‌ها و رکوردهای موقت پاک می‌شوند.</span>
-            <span data-lang="en">No. The lab runs a completely isolated temporary Xray instance on separate ports. Your 3X-UI database is only updated if you click Push to 3X-UI on a winning config, after which all temporary lab files and DNS records are cleaned up automatically.</span>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-trigger" aria-expanded="false">
-            <span data-lang="fa">اگر پورت ۴۴۳ سرور اشغال باشد، باز هم می‌توان پروکسی وب تلگرام ساخت؟</span>
-            <span data-lang="en">Can I deploy Telegram WebProxy if port 443 is already in use on my server?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="faq-content">
-            <span data-lang="fa">بله؛ در حالت <span class="ltr">Cloudflare CDN</span> می‌توانید هر پورت آزاد دلخواهی را انتخاب کنید و <span class="ltr">PortBridge</span> به‌طور خودکار قانون <span class="ltr">Origin Rule</span> کلودفلر را می‌سازد تا کاربران همچنان روی پورت استاندارد ۴۴۳ متصل شوند.</span>
-            <span data-lang="en">Yes. In Cloudflare CDN mode, choose any free backend port and PortBridge automatically creates a Cloudflare Origin Rule so Telegram clients still connect cleanly on standard port 443.</span>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-trigger" aria-expanded="false">
-            <span data-lang="fa">اگر اینترنت بین‌الملل دچار اختلال شود، آیا لایسنس قطع می‌شود؟</span>
-            <span data-lang="en">Will my tunnels or license stop working during internet restrictions?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="faq-content">
-            <span data-lang="fa">هرگز؛ اعتبار کلید لایسنس با امضای رمزنگاری‌شده <span class="ltr">Ed25519</span> به‌صورت ۱۰۰٪ آفلاین درون خود پنل تایید می‌شود و هیچ درخواست شبکه خارجی ارسال نمی‌کند.</span>
-            <span data-lang="en">Never. License verification is 100% offline using Ed25519 public-key cryptography baked into the binary — there is no phone-home check that could fail during outages.</span>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-trigger" aria-expanded="false">
-            <span data-lang="fa">در صورت تغییر IP، دامنه یا تعویض کامل سرور VPS چه اتفاقی برای لایسنس می‌افتد؟</span>
-            <span data-lang="en">What happens to my license if I change IPs, domains, or move to a new VPS?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="faq-content">
-            <span data-lang="fa">تغییر <span class="ltr">IP</span>، دامنه پنل یا اضافه و حذف کردن سرورهای <span class="ltr">Relay</span> و <span class="ltr">Foreign</span> هیچ تاثیری روی لایسنس ندارد. اگر سرور اصلی پنل را به‌طور کامل عوض کنید نیز می‌توانید از داخل ربات <span class="ltr">@portbridge_bot</span> (بخش لایسنس‌های من ← انتقال سرور) لایسنس خود را به سرور جدید منتقل نمایید.</span>
-            <span data-lang="en">Changing your IP, panel domain, or adding/replacing Relay &amp; Foreign servers does not affect your license at all. If you migrate the panel itself to a brand-new VPS, transfer your license directly inside @portbridge_bot under My Licenses → Transfer VPS.</span>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button type="button" class="faq-trigger" aria-expanded="false">
-            <span data-lang="fa">چطور مطمئن شوم کدام نوع تانل روی سرورهای من بهترین سرعت را می‌دهد؟</span>
-            <span data-lang="en">How do I know which tunnel protocol is fastest between my two servers?</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <div class="faq-content">
-            <span data-lang="fa">از ابزار داخلی <span class="ltr">Find Best Tunnel Mode</span> (در نسخه رایگان نیز فعال است) استفاده کنید. این ابزار به‌طور خودکار پروتکل‌ها و پورت‌های مختلف را با انتقال واقعی داده بین دو سرور تست کرده و سریع‌ترین حالت را مشخص می‌کند.</span>
-            <span data-lang="en">Use the built-in Find Best Tunnel Mode (included even in the Free tier). It probes multiple transports and ports with real data transfers between your two servers and ranks the fastest reliable option.</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================ FINAL CTA -->
-  <section class="section-band">
-    <div class="shell section-inner">
-      <div class="cta-box">
-        <h2 data-lang="fa">آماده راه‌اندازی زیرساخت یکپارچه خود هستید؟</h2>
-        <h2 data-lang="en">Ready to Deploy Your Unified Fleet?</h2>
-        <p data-lang="fa">با یک دستور در کمتر از ۶۰ ثانیه نصب کنید و در هر زمان از ربات رسمی <span class="ltr">@portbridge_bot</span> به امکانات حرفه‌ای ارتقا دهید.</p>
-        <p data-lang="en">Install in under 60 seconds with one command, start free forever, and upgrade or transfer licenses anytime via @portbridge_bot.</p>
-        <div class="hero-actions" style="margin-bottom:0">
-          <a href="#install" class="btn primary lg">
-            <span data-lang="fa">کپی دستور نصب</span>
-            <span data-lang="en">Copy Install Command</span>
-          </a>
-          <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="btn lg">
-            <span data-lang="fa">ورود به <span class="ltr">@portbridge_bot</span></span>
-            <span data-lang="en">Open @portbridge_bot</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =============================================================== FOOTER -->
-  <footer class="site-footer">
-    <div class="shell foot-grid">
-      <div class="foot-brand">
-        <img src="./assets/icon.svg" alt="PortBridge" width="24" height="24" style="border-radius:6px;flex-shrink:0">
-        <strong class="ltr" style="color:var(--foreground)">PortBridge</strong>
-        <span>·</span>
-        <span data-lang="fa">پلتفرم جامع تانل، پنل مدیریت سرورها و پروکسی تلگرام</span>
-        <span data-lang="en">All-in-One Tunnel Engine &amp; Fleet Panel</span>
-      </div>
-      <div class="foot-links">
-        <a href="https://github.com/Nima786/portbridge-releases" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/Nima786/portbridge-releases/releases/latest" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/Nima786/portbridge-releases/tree/main/docs" target="_blank" rel="noopener">Docs</a>
-        <a href="https://t.me/portbridge_bot" target="_blank" rel="noopener" class="ltr">@portbridge_bot</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="./assets/site.js?v=8"></script>
 </body>
 </html>
