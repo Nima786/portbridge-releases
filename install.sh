@@ -4,7 +4,7 @@
 #
 #   bash <(curl -fsSL https://raw.githubusercontent.com/Nima786/portbridge-releases/main/install.sh)
 #
-# Downloads the prebuilt engine for this machine, installs the menu, and opens it.
+# Downloads the prebuilt engine for this machine and installs PortBridge.
 # On servers with restricted outbound access, pass --from-dir with an unpacked
 # release archive (the web panel does this automatically when adding servers).
 
@@ -18,7 +18,6 @@ set -uo pipefail
 
 REPO=Nima786/portbridge-releases
 BIN=/usr/local/bin/portbridge
-MENU=/usr/local/bin/portbridge-menu
 FIREWALL=/usr/local/bin/portbridge-firewall
 TUNE=/usr/local/bin/portbridge-tune
 UNIT=/etc/systemd/system/portbridge@.service
@@ -93,13 +92,12 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 FORCE=no
-NOMENU=no
 VERSION_ASKED=""
 FROM_DIR=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --force | --reinstall) FORCE=yes ;;
-        --no-menu) NOMENU=yes ;;
+        --no-menu) ;;
         --from-dir)
             [ $# -ge 2 ] || die "--from-dir needs a directory"
             FROM_DIR=$2
@@ -114,16 +112,15 @@ while [ $# -gt 0 ]; do
         --version=*) VERSION_ASKED=${1#--version=} ;;
         -h | --help)
             cat <<'EOF'
-Installs or updates PortBridge, then opens the menu.
+Installs or updates PortBridge.
 
-Running it again is also how you update: it checks for a newer version, and
-goes straight to the menu if there is nothing to do.
+Running it again is also how you update: it checks for a newer version and
+installs it if available.
 
   --force            reinstall even if it is already up to date
   --version vX.Y.Z   install that release instead of the latest
   --from-dir DIR     install the copy already unpacked in DIR, without
                      downloading anything (the web panel uses this)
-  --no-menu          do not open the menu afterwards
 EOF
             exit 0
             ;;
@@ -145,20 +142,6 @@ if [ -n "$FROM_DIR" ]; then
     [ -n "$VERSION_ASKED" ] && die "--from-dir and --version cannot be used together."
     [ -f "$FROM_DIR/portbridge" ] || die "$FROM_DIR does not hold a copy of PortBridge."
 fi
-
-open_menu_and_exit() {
-    if [ "$NOMENU" = yes ]; then
-        exit 0
-    fi
-    if [ -t 0 ] && [ -x "$MENU" ]; then
-        # exec replaces this process, so the exit trap would never run.
-        [ -n "${TMP-}" ] && rm -rf "$TMP"
-        exec "$MENU"
-    fi
-    say ""
-    say "Open the menu with: ${B}portbridge-menu${R}"
-    exit 0
-}
 
 # ------------------------------------------------------------------ environment
 
@@ -250,11 +233,8 @@ use_from_dir() {
     return 0
 }
 
-# Running this command again is the intended way to update. But when nothing has
-# changed there is no reason to download and reinstall everything, and whoever
-# ran it again almost certainly just wants the menu.
 INSTALLED=""
-if [ -x "$BIN" ] && [ -x "$MENU" ] && [ -f "$UNIT" ]; then
+if [ -x "$BIN" ] && [ -f "$UNIT" ]; then
     INSTALLED=$("$BIN" version 2>/dev/null)
 fi
 
@@ -265,19 +245,18 @@ if [ -n "$FROM_DIR" ]; then
     [ -n "$WANTED" ] || die "The copy in $FROM_DIR does not run on this server, so nothing was changed."
     if [ "$WANTED" = "$INSTALLED" ] && [ "$FORCE" = no ]; then
         ok "  PortBridge $INSTALLED is already installed."
-        open_menu_and_exit
+        exit 0
     fi
 elif [ -z "$WANTED" ] && [ -n "$INSTALLED" ] && [ "$FORCE" = no ]; then
     step "Checking for a newer version"
     WANTED=$(latest_tag)
     if [ -z "$WANTED" ]; then
         say "  Cannot reach GitHub right now, so keeping what is already here ($INSTALLED)"
-        open_menu_and_exit
+        exit 0
     fi
     if [ "$WANTED" = "$INSTALLED" ]; then
         ok "  PortBridge $INSTALLED is already installed and up to date."
-        say "  ${DIM}Opening the menu. You can also just run: portbridge-menu${R}"
-        open_menu_and_exit
+        exit 0
     fi
     say "  You have $INSTALLED, and $WANTED is available. Updating."
 fi
@@ -314,7 +293,7 @@ fi
 
 step "Checking what was downloaded"
 
-for s in portbridge-menu portbridge-firewall portbridge-tune; do
+for s in portbridge-firewall portbridge-tune; do
     [ -f "$TMP/rel/scripts/$s" ] || die "The download is missing $s."
     bash -n "$TMP/rel/scripts/$s" || die "$s did not pass a syntax check, so it will not be installed."
     cp "$TMP/rel/scripts/$s" "$STAGE/$s"
@@ -353,7 +332,7 @@ install_atomic() {
 
 mkdir -p /usr/local/bin /etc/systemd/system
 install_atomic "$STAGE/portbridge" "$BIN" || die "Could not install $BIN (is the disk full?). Run this again once that is fixed."
-install_atomic "$STAGE/portbridge-menu" "$MENU" || die "Could not install $MENU. Run this again once that is fixed."
+rm -f /usr/local/bin/portbridge-menu
 install_atomic "$STAGE/portbridge-firewall" "$FIREWALL" || die "Could not install $FIREWALL. Run this again once that is fixed."
 install_atomic "$STAGE/portbridge-tune" "$TUNE" || die "Could not install $TUNE. Run this again once that is fixed."
 install -m 644 "$STAGE/portbridge@.service" "$UNIT" || die "Could not install $UNIT. Run this again once that is fixed."
@@ -408,30 +387,15 @@ if [ -n "$NOFIREWALL" ]; then
     warn ""
     warn "  These tunnels had no firewall setting, so their port is now limited to the other"
     warn "  server's address:${NOFIREWALL}"
-    warn "  If any of them is reached through a CDN, turn its firewall off in the menu"
-    warn "  (Firewall -> Turn the firewall off for a tunnel)."
+    warn "  If any of them is reached through a CDN, turn its firewall off in the web panel."
 fi
 
 ok "
 PortBridge is installed."
 say "
-Open the menu any time with:  ${B}portbridge-menu${R}
+Manage servers, tunnels, and VPN configs from the Web Panel:
+  ${B}portbridge panel setup${R}   ${DIM}(first-time panel setup on your management server)${R}
+  ${B}portbridge panel status${R}  ${DIM}(show web panel URL & status)${R}
 "
-say "${DIM}On your Iran server, choose 'Create a tunnel'. It gives you a code.${R}"
-say "${DIM}Then on your foreign server, choose 'Join a tunnel' and paste that code.${R}"
-say ""
-
-if [ "$NOMENU" = no ] && [ -t 0 ]; then
-    printf '%s' "Open the menu now? ${DIM}[Y/n]${R}: "
-    read -r a || true
-    case "$a" in
-        [nN]*) exit 0 ;;
-        *)
-            # exec replaces this process, so the exit trap would never run.
-            rm -rf "$TMP"
-            exec "$MENU"
-            ;;
-    esac
-fi
 
 }
