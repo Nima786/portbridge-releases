@@ -154,6 +154,7 @@ Re-running the same command checks for updates (or opens `portbridge-menu` if al
 - [Performance & speed testing](docs/performance.md)
 - [Management agent](docs/management-agent.md)
 - [Web panel](docs/web-panel.md)
+- [Dedicated subscription delivery & backup mirrors](docs/subscription-mirrors.md)
 - [Architecture & security](docs/how-it-works.md)
 
 ### Licensing
