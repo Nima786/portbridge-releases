@@ -44,6 +44,7 @@ if [ "$(id -u)" -ne 0 ]; then
     if command -v sudo >/dev/null 2>&1; then
         warn "Not running as root (${USER:-$(id -un)}); switching to root with sudo..."
         # Resolve relative --from-dir paths before sudo runs so working directory changes cannot break them.
+        FROM_ABS=""
         REWRITTEN_ARGS=()
         while [ $# -gt 0 ]; do
             case "$1" in
@@ -52,6 +53,7 @@ if [ "$(id -u)" -ne 0 ]; then
                     if [ $# -ge 2 ]; then
                         shift
                         if [ -d "$1" ] && abs=$(cd -- "$1" 2>/dev/null && pwd); then
+                            FROM_ABS=$abs
                             REWRITTEN_ARGS+=("$abs")
                         else
                             REWRITTEN_ARGS+=("$1")
@@ -61,6 +63,7 @@ if [ "$(id -u)" -ne 0 ]; then
                 --from-dir=*)
                     val=${1#--from-dir=}
                     if [ -d "$val" ] && abs=$(cd -- "$val" 2>/dev/null && pwd); then
+                        FROM_ABS=$abs
                         REWRITTEN_ARGS+=("--from-dir=$abs")
                     else
                         REWRITTEN_ARGS+=("$1")
@@ -71,20 +74,23 @@ if [ "$(id -u)" -ne 0 ]; then
             shift
         done
         SUDO_PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
-        if [ -f "$0" ]; then
-            SELF_DIR=$(cd -- "$(dirname "$0")" && pwd)
+        SELF_SRC=${BASH_SOURCE[0]-}
+        if [ -n "$SELF_SRC" ] && [ -f "$SELF_SRC" ]; then
+            SELF_DIR=$(cd -- "$(dirname "$SELF_SRC")" && pwd)
             if [ "${#REWRITTEN_ARGS[@]}" -gt 0 ]; then
-                exec sudo -H env "PATH=$SUDO_PATH" bash "$SELF_DIR/$(basename "$0")" "${REWRITTEN_ARGS[@]}"
+                exec sudo -H env "PATH=$SUDO_PATH" bash "$SELF_DIR/$(basename "$SELF_SRC")" "${REWRITTEN_ARGS[@]}"
             else
-                exec sudo -H env "PATH=$SUDO_PATH" bash "$SELF_DIR/$(basename "$0")"
+                exec sudo -H env "PATH=$SUDO_PATH" bash "$SELF_DIR/$(basename "$SELF_SRC")"
             fi
+        elif [ -n "$FROM_ABS" ] && [ -f "$FROM_ABS/install.sh" ] && [ ! -L "$FROM_ABS/install.sh" ]; then
+            exec sudo -H env "PATH=$SUDO_PATH" bash "$FROM_ABS/install.sh" "${REWRITTEN_ARGS[@]}"
         else
             if [ "${#REWRITTEN_ARGS[@]}" -gt 0 ]; then
                 # shellcheck disable=SC2016
-                exec sudo -H env "PATH=$SUDO_PATH" bash -c 'bash <(curl -fsSL "https://raw.githubusercontent.com/$0/main/install.sh") "$@"' "$REPO" "${REWRITTEN_ARGS[@]}"
+                exec sudo -H env "PATH=$SUDO_PATH" bash -c 's=$(mktemp) || exit 1; trap '\''rm -f "$s"'\'' EXIT; curl -fsSL "https://raw.githubusercontent.com/$1/main/install.sh" -o "$s" || exit 1; [ -s "$s" ] || exit 1; shift; bash "$s" "$@"' _ "$REPO" "${REWRITTEN_ARGS[@]}"
             else
                 # shellcheck disable=SC2016
-                exec sudo -H env "PATH=$SUDO_PATH" bash -c 'bash <(curl -fsSL "https://raw.githubusercontent.com/$0/main/install.sh")' "$REPO"
+                exec sudo -H env "PATH=$SUDO_PATH" bash -c 's=$(mktemp) || exit 1; trap '\''rm -f "$s"'\'' EXIT; curl -fsSL "https://raw.githubusercontent.com/$1/main/install.sh" -o "$s" || exit 1; [ -s "$s" ] || exit 1; bash "$s"' _ "$REPO"
             fi
         fi
     fi
@@ -128,19 +134,27 @@ EOF
     esac
     shift
 done
-if [ -n "$VERSION_ASKED" ]; then
-    case "$VERSION_ASKED" in
+valid_tag() {
+    local tag=$1
+    case "$tag" in
         v[0-9]*.[0-9]*.[0-9]*) ;;
-        *) die "A version looks like v0.4.6, not '$VERSION_ASKED'." ;;
+        *) return 1 ;;
     esac
-    case "$VERSION_ASKED" in
-        *[!a-zA-Z0-9.+-]*) die "A version looks like v0.4.6, not '$VERSION_ASKED'." ;;
+    case "$tag" in
+        *[!a-zA-Z0-9.+-]*) return 1 ;;
     esac
+    return 0
+}
+
+if [ -n "$VERSION_ASKED" ]; then
+    valid_tag "$VERSION_ASKED" || die "A version looks like v0.4.6, not '$VERSION_ASKED'."
     FORCE=yes
 fi
 if [ -n "$FROM_DIR" ]; then
     [ -n "$VERSION_ASKED" ] && die "--from-dir and --version cannot be used together."
-    [ -f "$FROM_DIR/portbridge" ] || die "$FROM_DIR does not hold a copy of PortBridge."
+    if [ ! -f "$FROM_DIR/portbridge" ] || [ -L "$FROM_DIR/portbridge" ]; then
+        die "$FROM_DIR does not hold a copy of PortBridge."
+    fi
 fi
 
 # ------------------------------------------------------------------ environment
@@ -189,13 +203,48 @@ command -v iptables >/dev/null 2>&1 || warn "  iptables is missing, so tunnel po
 # ------------------------------------------------------------------- get engine
 
 TMP=$(mktemp -d) || die "Could not create a temporary working directory."
-trap 'rm -rf "$TMP"' EXIT
 STAGE="$TMP/stage"
 mkdir -p "$STAGE"
+BIN_DIR=$(dirname "$BIN")
+STAGE_EXEC=""
+cleanup() {
+    rm -rf "$TMP"
+    if [ -n "$STAGE_EXEC" ] && [ "$STAGE_EXEC" != "$STAGE" ]; then
+        rm -rf "$STAGE_EXEC"
+    fi
+}
+trap cleanup EXIT
+mkdir -p "$BIN_DIR" 2>/dev/null || true
+if STAGE_EXEC=$(mktemp -d "$BIN_DIR/.portbridge-stage.XXXXXX" 2>/dev/null); then
+    chmod 700 "$STAGE_EXEC"
+elif mkdir -p /var/lib/portbridge 2>/dev/null && STAGE_EXEC=$(mktemp -d /var/lib/portbridge/.portbridge-stage.XXXXXX 2>/dev/null); then
+    chmod 700 "$STAGE_EXEC"
+else
+    STAGE_EXEC="$STAGE"
+fi
+
+stage_exec_bin() {
+    local src=$1
+    cp "$src" "$STAGE_EXEC/portbridge" || return 1
+    chmod 755 "$STAGE_EXEC/portbridge" || return 1
+    return 0
+}
 
 latest_tag() {
-    curl -fsSL --max-time 15 "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null |
-        sed -nE 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' | head -1
+    local eff="" tag=""
+    if command -v curl >/dev/null 2>&1; then
+        eff=$(curl -fsSLI --max-time 15 -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null || true)
+    elif command -v wget >/dev/null 2>&1; then
+        eff=$(wget --max-redirect=0 --timeout=15 -S --spider "https://github.com/$REPO/releases/latest" 2>&1 |
+            sed -nE 's/^[[:space:]]*[Ll]ocation:[[:space:]]*([^[:space:]]+).*/\1/p' | tail -1 || true)
+    fi
+    eff=${eff%$'\r'}
+    eff=${eff%%[?#]*}
+    eff=${eff%/}
+    tag=${eff##*/}
+    if valid_tag "$tag"; then
+        printf '%s\n' "$tag"
+    fi
 }
 
 # fetch_release <tag> - downloads the prebuilt archive and checks it against the
@@ -224,12 +273,38 @@ fetch_release() {
     return 0
 }
 
+copy_from_dir_file() {
+    local rel=$1 required=$2 src dst
+    src="$FROM_DIR/$rel"
+    dst="$TMP/rel/$rel"
+    if [ -L "$src" ]; then
+        warn "  Refusing symlinked release file: $src"
+        return 1
+    fi
+    if [ ! -f "$src" ]; then
+        [ "$required" = yes ] && return 1
+        return 0
+    fi
+    mkdir -p "$(dirname "$dst")" || return 1
+    cp "$src" "$dst" || return 1
+    return 0
+}
+
 # use_from_dir - takes the copy the web panel (or a person) unpacked already.
 use_from_dir() {
-    mkdir -p "$TMP/rel"
-    cp -R "$FROM_DIR"/. "$TMP/rel/" || return 1
-    [ -f "$TMP/rel/portbridge" ] || return 1
-    chmod 755 "$TMP/rel/portbridge"
+    local f
+    mkdir -p "$TMP/rel/scripts" "$TMP/rel/packaging" || return 1
+    if [ -L "$FROM_DIR/scripts" ] || [ -L "$FROM_DIR/packaging" ]; then
+        warn "  Refusing symlinked release directory in $FROM_DIR"
+        return 1
+    fi
+    for f in portbridge scripts/portbridge-firewall scripts/portbridge-tune packaging/portbridge@.service; do
+        copy_from_dir_file "$f" yes || return 1
+    done
+    for f in packaging/portbridge-agent.service packaging/portbridge-panel.service install.sh; do
+        copy_from_dir_file "$f" no || return 1
+    done
+    chmod 755 "$TMP/rel/portbridge" || return 1
     return 0
 }
 
@@ -240,8 +315,8 @@ fi
 
 WANTED=$VERSION_ASKED
 if [ -n "$FROM_DIR" ]; then
-    chmod 755 "$FROM_DIR/portbridge" 2>/dev/null
-    WANTED=$("$FROM_DIR/portbridge" version 2>/dev/null)
+    stage_exec_bin "$FROM_DIR/portbridge" || die "Could not stage the copy in $FROM_DIR, so nothing was changed."
+    WANTED=$("$STAGE_EXEC/portbridge" version 2>/dev/null)
     [ -n "$WANTED" ] || die "The copy in $FROM_DIR does not run on this server, so nothing was changed."
     if [ "$WANTED" = "$INSTALLED" ] && [ "$FORCE" = no ]; then
         ok "  PortBridge $INSTALLED is already installed."
@@ -306,10 +381,10 @@ if [ -f "$TMP/rel/install.sh" ]; then
     bash -n "$TMP/rel/install.sh" || die "install.sh did not pass a syntax check, so it will not be installed."
     cp "$TMP/rel/install.sh" "$STAGE/install.sh"
 fi
-cp "$TMP/rel/portbridge" "$STAGE/portbridge"
-chmod 755 "$STAGE/portbridge"
-"$STAGE/portbridge" version >/dev/null 2>&1 || die "The new engine does not run on this server, so nothing was changed."
-say "  Engine $("$STAGE/portbridge" version), scripts and service files look sound"
+stage_exec_bin "$TMP/rel/portbridge" || die "Could not stage the new engine, so nothing was changed."
+VERIFIED_VER=$("$STAGE_EXEC/portbridge" version 2>/dev/null) || die "The new engine does not run on this server, so nothing was changed."
+[ -n "$VERIFIED_VER" ] || die "The new engine does not run on this server, so nothing was changed."
+say "  Engine $VERIFIED_VER, scripts and service files look sound"
 
 step "Installing"
 
@@ -317,33 +392,36 @@ step "Installing"
 # same, as when only the menu or the service files are refreshed, they are left
 # running.
 ENGINE_CHANGED=yes
-if [ -f "$BIN" ] && [ "$(sha256sum "$BIN" | awk '{print $1}')" = "$(sha256sum "$STAGE/portbridge" | awk '{print $1}')" ]; then
+if [ -f "$BIN" ] && [ "$(sha256sum "$BIN" | awk '{print $1}')" = "$(sha256sum "$STAGE_EXEC/portbridge" | awk '{print $1}')" ]; then
     ENGINE_CHANGED=no
 fi
 
 install_atomic() {
-    local src=$1 dst=$2
-    if install -m 755 "$src" "$dst.new" && mv -f "$dst.new" "$dst"; then
+    local mode=$1 src=$2 dst=$3 dir tmp
+    dir=$(dirname "$dst")
+    mkdir -p "$dir" || return 1
+    tmp="$dst.new.$$"
+    if install -m "$mode" "$src" "$tmp" && mv -f "$tmp" "$dst"; then
         return 0
     fi
-    rm -f "$dst.new"
+    rm -f "$tmp"
     return 1
 }
 
-mkdir -p /usr/local/bin /etc/systemd/system
-install_atomic "$STAGE/portbridge" "$BIN" || die "Could not install $BIN (is the disk full?). Run this again once that is fixed."
+mkdir -p "$BIN_DIR" "$(dirname "$UNIT")"
+install_atomic 755 "$STAGE_EXEC/portbridge" "$BIN" || die "Could not install $BIN (is the disk full?). Run this again once that is fixed."
 rm -f /usr/local/bin/portbridge-menu
-install_atomic "$STAGE/portbridge-firewall" "$FIREWALL" || die "Could not install $FIREWALL. Run this again once that is fixed."
-install_atomic "$STAGE/portbridge-tune" "$TUNE" || die "Could not install $TUNE. Run this again once that is fixed."
-install -m 644 "$STAGE/portbridge@.service" "$UNIT" || die "Could not install $UNIT. Run this again once that is fixed."
+install_atomic 755 "$STAGE/portbridge-firewall" "$FIREWALL" || die "Could not install $FIREWALL. Run this again once that is fixed."
+install_atomic 755 "$STAGE/portbridge-tune" "$TUNE" || die "Could not install $TUNE. Run this again once that is fixed."
+install_atomic 644 "$STAGE/portbridge@.service" "$UNIT" || die "Could not install $UNIT. Run this again once that is fixed."
 if [ -f "$STAGE/portbridge-agent.service" ]; then
-    install -m 644 "$STAGE/portbridge-agent.service" "$AGENT_UNIT" || die "Could not install $AGENT_UNIT."
+    install_atomic 644 "$STAGE/portbridge-agent.service" "$AGENT_UNIT" || die "Could not install $AGENT_UNIT."
 fi
 if [ -f "$STAGE/portbridge-panel.service" ]; then
-    install -m 644 "$STAGE/portbridge-panel.service" "$PANEL_UNIT" || die "Could not install $PANEL_UNIT."
+    install_atomic 644 "$STAGE/portbridge-panel.service" "$PANEL_UNIT" || die "Could not install $PANEL_UNIT."
 fi
 if [ -f "$STAGE/install.sh" ]; then
-    install -D -m 755 "$STAGE/install.sh" "$SHARE_DIR/install.sh" || warn "  Could not keep a copy of the installer in $SHARE_DIR."
+    install_atomic 755 "$STAGE/install.sh" "$SHARE_DIR/install.sh" || warn "  Could not keep a copy of the installer in $SHARE_DIR."
 fi
 
 mkdir -p "$CONF_DIR" /etc/portbridge/agents /run/portbridge
@@ -360,18 +438,24 @@ for f in "$CONF_DIR"/*.conf; do
     grep -qE '^[[:space:]]*firewall[[:space:]]*=' "$f" || NOFIREWALL="$NOFIREWALL $(basename "$f" .conf)"
 done
 
-# Existing tunnels keep working across an upgrade; restart them on the new engine.
+# Existing tunnels keep working across an upgrade; restart them concurrently on the new engine.
 step "Finishing up"
-restarted=0
+active_units=()
 if [ "$ENGINE_CHANGED" = yes ]; then
     for f in "$CONF_DIR"/*.conf; do
         [ -e "$f" ] || continue
         n=$(basename "$f" .conf)
         if systemctl is-active "portbridge@$n.service" >/dev/null 2>&1; then
-            systemctl restart "portbridge@$n.service" && restarted=$((restarted + 1))
+            active_units+=("portbridge@$n.service")
         fi
     done
-    [ "$restarted" -gt 0 ] && say "  Restarted $restarted existing tunnel(s) on the new version"
+    if [ "${#active_units[@]}" -gt 0 ]; then
+        if systemctl restart "${active_units[@]}"; then
+            say "  Restarted ${#active_units[@]} existing tunnel(s) on the new version"
+        else
+            warn "  Some existing tunnels could not be restarted cleanly; check: systemctl status 'portbridge@*'"
+        fi
+    fi
 else
     say "  The engine is unchanged, so the tunnels were left running"
 fi
