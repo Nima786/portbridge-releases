@@ -100,10 +100,13 @@ fi
 FORCE=no
 VERSION_ASKED=""
 FROM_DIR=""
+UNINSTALL_MODE=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --force | --reinstall) FORCE=yes ;;
         --no-menu) ;;
+        --uninstall | --purge) UNINSTALL_MODE=purge ;;
+        --uninstall-panel | --remove-panel) UNINSTALL_MODE=panel ;;
         --from-dir)
             [ $# -ge 2 ] || die "--from-dir needs a directory"
             FROM_DIR=$2
@@ -118,7 +121,7 @@ while [ $# -gt 0 ]; do
         --version=*) VERSION_ASKED=${1#--version=} ;;
         -h | --help)
             cat <<'EOF'
-Installs or updates PortBridge.
+Installs, updates, or uninstalls PortBridge.
 
 Running it again is also how you update: it checks for a newer version and
 installs it if available.
@@ -127,6 +130,9 @@ installs it if available.
   --version vX.Y.Z   install that release instead of the latest
   --from-dir DIR     install the copy already unpacked in DIR, without
                      downloading anything (the web panel uses this)
+  --uninstall        completely remove PortBridge (panel, agent, tunnels,
+                     firewall rules, tuning, services, and binaries)
+  --uninstall-panel  remove only the web panel (keeps tunnels and agent)
 EOF
             exit 0
             ;;
@@ -134,6 +140,156 @@ EOF
     esac
     shift
 done
+
+pb_read_conf_port() {
+    local file=$1 key=$2 val port
+    [ -f "$file" ] || return 0
+    val=$(sed -nE "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*[\"']?([^\"'#]*)[\"']?[[:space:]]*$/\1/p" "$file" | tail -1 | sed -E 's/[[:space:]]+$//')
+    [ -n "$val" ] || return 0
+    port=${val##*:}
+    case "$port" in
+        '' | *[!0-9]*) return 0 ;;
+    esac
+    port=$((10#$port))
+    if [ "$port" -ge 1 ] && [ "$port" -le 65535 ]; then
+        printf '%s\n' "$port"
+    fi
+}
+
+pb_delete_tagged_rules() {
+    local tool chain line rule pattern keep_list skip_port matched_keep
+    pattern=$1
+    keep_list=${2-}
+    for tool in iptables ip6tables; do
+        command -v "$tool" >/dev/null 2>&1 || continue
+        for chain in INPUT OUTPUT FORWARD; do
+            while IFS= read -r line; do
+                case "$line" in
+                    "-A $chain "*) ;;
+                    *) continue ;;
+                esac
+                matched_keep=no
+                for skip_port in $keep_list; do
+                    case "$line" in
+                        *"--comment \"portbridge-panel:${skip_port}\""* | *"--comment portbridge-panel:${skip_port} "* | *"--comment portbridge-panel:${skip_port}")
+                            matched_keep=yes
+                            break
+                            ;;
+                    esac
+                done
+                [ "$matched_keep" = yes ] && continue
+                rule=${line/-A/-D}
+                rule=${rule//\"/}
+                # shellcheck disable=SC2086 # rule words must split for iptables -D
+                "$tool" -w 5 $rule 2>/dev/null || "$tool" $rule 2>/dev/null || true
+            done < <("$tool" -w 5 -S "$chain" 2>/dev/null | grep -E -- "$pattern" || true)
+        done
+    done
+}
+
+pb_close_port_if_safe() {
+    local port=$1 keep_list=$2 tool tries
+    case "$port" in
+        '' | *[!0-9]* | 22 | 80 | 443) return 0 ;;
+    esac
+    case " $keep_list " in
+        *" $port "*) return 0 ;;
+    esac
+    if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -qi 'Status: active'; then
+        ufw delete allow "${port}/tcp" >/dev/null 2>&1 || true
+    fi
+    if command -v firewall-cmd >/dev/null 2>&1 && firewall-cmd --state >/dev/null 2>&1; then
+        # Update runtime and permanent rules directly without --reload so live
+        # runtime-only DirectVPN/TGProxy/SubMirror rules are never dropped.
+        firewall-cmd --remove-port="${port}/tcp" >/dev/null 2>&1 || true
+        firewall-cmd --permanent --remove-port="${port}/tcp" >/dev/null 2>&1 || true
+    fi
+    for tool in iptables ip6tables; do
+        command -v "$tool" >/dev/null 2>&1 || continue
+        tries=0
+        while [ "$tries" -lt 4 ]; do
+            tries=$((tries + 1))
+            "$tool" -w 5 -D INPUT -p tcp --dport "$port" -j ACCEPT >/dev/null 2>&1 || break
+        done
+    done
+}
+
+run_uninstall() {
+    local mode=$1 panel_port reseller_port agent_port keep_ports="" t_conf t_name u
+    panel_port=$(pb_read_conf_port /etc/portbridge/panel/panel.conf listen)
+    reseller_port=$(pb_read_conf_port /etc/portbridge/panel/panel.conf reseller_port)
+    agent_port=$(pb_read_conf_port /etc/portbridge/agent.conf listen)
+
+    if [ "$mode" = panel ]; then
+        step "Removing PortBridge Web Panel (keeping tunnels and agent)"
+        if [ -d /run/systemd/system ]; then
+            systemctl disable --now portbridge-panel.service >/dev/null 2>&1 || true
+        fi
+        [ -n "$agent_port" ] && keep_ports="$keep_ports $agent_port"
+        for t_conf in "$CONF_DIR"/*.conf; do
+            [ -f "$t_conf" ] || continue
+            keep_ports="$keep_ports $(pb_read_conf_port "$t_conf" tunnel_addr) $(pb_read_conf_port "$t_conf" listen_addr) $(pb_read_conf_port "$t_conf" asym_down_port)"
+        done
+        pb_delete_tagged_rules '--comment "?(portbridge-panel:|portbridge-dvpn-panel:|portbridge-tgproxy-panel:|portbridge-probe-panel:|portbridge-explore-panel)' "$keep_ports"
+        pb_close_port_if_safe "$panel_port" "$keep_ports"
+        pb_close_port_if_safe "$reseller_port" "$keep_ports"
+        rm -f "$PANEL_UNIT"
+        rm -rf "${PANEL_UNIT}.d" /etc/portbridge/panel /var/lib/portbridge/directvpn/panel /var/lib/portbridge/tgproxy/panel /var/lib/portbridge/probefw/panel
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload >/dev/null 2>&1 || true
+            systemctl reset-failed >/dev/null 2>&1 || true
+        fi
+        ok "PortBridge Web Panel has been removed. Tunnels and management agent were not touched."
+        exit 0
+    fi
+
+    step "Completely removing PortBridge from this server"
+    if [ -x "$BIN" ]; then
+        "$BIN" panel uninstall --purge >/dev/null 2>&1 || true
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl disable --now portbridge-panel.service >/dev/null 2>&1 || true
+        systemctl disable --now portbridge-agent.service >/dev/null 2>&1 || true
+        for t_conf in "$CONF_DIR"/*.conf; do
+            [ -f "$t_conf" ] || continue
+            t_name=$(basename "$t_conf" .conf)
+            systemctl disable --now "portbridge@${t_name}.service" >/dev/null 2>&1 || true
+            [ -x "$FIREWALL" ] && "$FIREWALL" remove "$t_name" >/dev/null 2>&1 || true
+        done
+        while IFS= read -r u; do
+            [ -n "$u" ] || continue
+            systemctl disable --now "$u" >/dev/null 2>&1 || true
+        done < <(systemctl list-units --all --no-legend --plain 'portbridge@*.service' 2>/dev/null | awk '{print $1}' || true)
+    fi
+    if [ -x "$FIREWALL" ]; then
+        "$FIREWALL" abuse-off >/dev/null 2>&1 || true
+        "$FIREWALL" sweep all >/dev/null 2>&1 || true
+    fi
+    pb_delete_tagged_rules '--comment "?(portbridge:|portbridge-panel:|portbridge-dvpn-|portbridge-tgproxy-|portbridge-probe-|portbridge-explore-|portbridge-gre:|portbridge-sit:|portbridge-abuse:)'
+    if command -v nft >/dev/null 2>&1; then
+        nft delete table inet portbridge >/dev/null 2>&1 || true
+    fi
+    pb_close_port_if_safe "$panel_port" ""
+    pb_close_port_if_safe "$reseller_port" ""
+    pb_close_port_if_safe "$agent_port" ""
+    if [ -x "$TUNE" ]; then
+        "$TUNE" undo >/dev/null 2>&1 || true
+    fi
+    rm -f "$UNIT" "$AGENT_UNIT" "$PANEL_UNIT" /etc/systemd/system/multi-user.target.wants/portbridge*
+    rm -rf "${UNIT}.d" "${AGENT_UNIT}.d" "${PANEL_UNIT}.d"
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        systemctl reset-failed >/dev/null 2>&1 || true
+    fi
+    rm -rf /etc/portbridge /var/lib/portbridge "$SHARE_DIR" /run/portbridge /run/portbridge-lab
+    rm -f "$BIN" /usr/local/bin/portbridge-menu "$FIREWALL" "$TUNE"
+    ok "PortBridge has been completely removed from this server."
+    exit 0
+}
+
+if [ -n "$UNINSTALL_MODE" ]; then
+    run_uninstall "$UNINSTALL_MODE"
+fi
 valid_tag() {
     local tag=$1
     case "$tag" in
